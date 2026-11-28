@@ -1,25 +1,28 @@
 # Build a Continuous Software Engine
 
-> A conceptual guide to building a deterministic engine around coding agents so your repository makes continuous, verified progress without babysitting.
+> A conceptual guide and complete architecture specification for building a deterministic engine around coding agents so repositories make continuous, verified progress without babysitting.
 
-Stop trying to make an AI finish a giant task in one great prompt. Wrap fresh coding agent sessions inside a deterministic orchestrator that owns durable state, independent verification, crash and livelock recovery, non-blocking human steering, and Git-native multiplayer coordination.
+Stop trying to make an AI finish a giant task in one great prompt. Wrap fresh coding agent sessions inside a boring deterministic core surrounded by explicit seams for state, verification, watchdogs, self-stewardship, ambition discovery, multiplayer coordination, event streaming, and fail-closed fleet upgrades.
 
-Companion story: [Building a Continuous Software Engine the Hard Way](https://jonmagic.com/posts/building-a-continuous-software-engine-the-hard-way/)
+- Full single-file agent specification: [llms-full.txt](https://thisistheway.to/engine/llms-full.txt) (recommended when giving this guide to an agent as its sole input to build an engine)
+- Companion story: [Building a Continuous Software Engine the Hard Way](https://jonmagic.com/posts/building-a-continuous-software-engine-the-hard-way/)
 
 ## Core Ethos
 
-- The deterministic orchestrator owns the loop: ordinary software controls state transitions, leases, timeouts, retries, and landing.
-- Design for failure first: expect hung processes, dropped networks, model oscillation, and merge conflicts.
-- Non-blocking over blocking: waiting for human approval or network recovery must never freeze unrelated ready work or hold worker slots.
-- Favor focus over features: small, single-purpose goals land cleanly, isolate blame, and stay easy to review.
-- Git and files over chat history: treat context windows as disposable RAM and store intent, contracts, and landed outcomes in Git.
-- Approachable, human-readable evidence: save raw command output, diffs, review verdicts, and rollback reasons as plain files.
+- The deterministic orchestrator owns the loop: ordinary software controls state transitions, leases, rolling budgets, timeouts, retries, and landing.
+- Design for failure first, then prove it adversarially: prove crash recovery, process-group death, fail-closed review, culprit rollback, and scheduler liveness directly with fault-injection tests.
+- Non-blocking over blocking: waiting for human approval, network recovery, flaky dependencies, or slow telemetry probes must never freeze unrelated work or hold worker slots.
+- Zoomed-out ambition, zoomed-in goals: keep ambitions focused on user/business outcomes with explicit stop rules, and keep goals small, concrete, and independently verifiable.
+- Durable external state behind explicit seams: treat context windows as disposable RAM and put intent, provenance, ledgers, workspaces, leases, evidence, event streams, and supervision behind narrow seams (Git, SQLite, local files, POSIX process groups, PRs, and SSE are suggested zero-infrastructure defaults, not hard requirements).
+- Approachable evidence and bounded human attention: store raw logs, diffs, and verdicts as inspectable artifacts and deterministically cap human triage queues.
 
 ## Chapters
 
-- [Overview & Ethos](https://thisistheway.to/engine): From prompting to engine architecture, the six core ethos rules, high-level loop diagram, and map of the five primitives
-- [1. State & Contracts Outside the Context Window](https://thisistheway.to/engine/state-and-contracts): Content-hashed Markdown goal contracts, isolated disposable Git worktrees, commit trailers as recovery source of truth, raw evidence directories, and a local transactional ledger with leases and monotonic fencing tokens
-- [2. Independent Verification & Transactional Landing](https://thisistheway.to/engine/verification-and-landing): Separating builders from judges with deterministic gates, fresh-context independent review, rebase-then-verify pre-landing health checks, and automatic culprit-only rollback that spares innocent commits and never reverts human commits
-- [3. Never Getting Stuck: Watchdogs, Recovery & Liveness](https://thisistheway.to/engine/liveness-and-recovery): Detached process-group watchdogs with owner-death signaling, livelock detection, network-drop parking without burning retries, strategy rotation, oscillation and file-reversal guards, and unifying scheduler readiness into one pure decision model with exhaustive finite-state liveness tests
-- [4. Ambition, Self-Improvement & Human Steering](https://thisistheway.to/engine/ambition-and-steering): Unified Intent -> Just-in-Time Decomposition -> Tiered Admission (auto vs. human-gated) -> Verified Execution pipeline for complicated requirements, non-blocking approval parking with accumulated feedback, recurring-failure self-improvement, and metric-gated experiments
-- [5. Multiplayer & Multi-Machine Coordination](https://thisistheway.to/engine/multiplayer-coordination): Pluggable admission transports (ticket-to-PR proposals, design docs, or CLI) divorced from core orchestration, bidirectional sync via in-memory 3-way merge pull and verified fast-forward-only push, atomic remote Git ref leases with TTL, heartbeat, and clock-skew margin, and landing-time trailer deduplication
+- [Overview, Ethos & Seams Map](https://thisistheway.to/engine): From prompting to engine architecture, the six ethos rules, the 11 explicit seams (with suggested defaults and interchangeable alternatives), and the six core primitives
+- [1. State, Contracts & Storage Seams](https://thisistheway.to/engine/state-and-contracts): Zoomed-out ambitions vs. content-hashed behavioral contracts, contract-scoped lifecycle hygiene, isolated workspaces, durable landing provenance with ambition attribution, monotonic fencing tokens, portable external references, and degraded local status
+- [2. Independent Verification, Guardrails & Transactional Landing](https://thisistheway.to/engine/verification-and-landing): Deterministic gates, executable doc/supply-chain/portability ratchets, fail-closed fresh-context review calibrated with a sealed backtest corpus, role/content-kind model routing profiles, path-scoped landing modes, crash-resumable post-land hooks, and culprit-only rollback
+- [3. Never Getting Stuck: Watchdogs, Self-Stewardship & Liveness](https://thisistheway.to/engine/liveness-and-recovery): Process-group watchdogs, clean-exit backstops, livelock/oscillation/network-drop handling, native self-stewardship (cross-task flake attribution, bounded pre-escalation triage, dependency cascades, safe supersession), rolling budgets, planner-pass leases, and exhaustive finite-state scheduler liveness
+- [4. Ambition, Discovery & Human Steering](https://thisistheway.to/engine/ambition-and-steering): Unified Ambition -> JIT Decomposition -> Tiered Admission -> Verified Execution pipeline, disposable experiments gated on representative workloads, Continuous Ambition Discovery (stagnation gate, isolated candidate store, disposable spikes, blind cross-provider judge, human-gated promotion, outcome reconciliation), tool-building self-improvement, cross-project trace mining, and capped Needs You triage
+- [5. Multiplayer, Multi-Repo & Distributed Coordination](https://thisistheway.to/engine/multiplayer-coordination): Pluggable intake and approval transports, non-destructive bidirectional sync, atomic CAS distributed leases with transient-failure resilience and provenance deduplication, and multi-repo coordination via portable read-only references, consumer-driven integration gates, and declared artifact freshness
+- [6. Fleet Operations, Observability & Proof](https://thisistheway.to/engine/fleet-and-proof): Non-blocking cursor-resumable Event Stream & Observability seam (SSE default vs. WebSockets/Kafka/OTel/TUI), read-only telemetry and development-story reporting, external Fleet Supervision & fail-closed self-upgrade interlocks, minimal-dependency build discipline with `selfcheck`, and the nine-boundary Adversarial Proof Matrix
+

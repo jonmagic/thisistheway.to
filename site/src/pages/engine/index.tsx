@@ -9,21 +9,29 @@ export function EngineIndex() {
         <p class="ce-eyebrow">Conceptual Architecture Guide</p>
         <h1>How to Build Your Own Continuous Software Engine</h1>
         <p>
-          Stop trying to make an AI finish a giant task in one great prompt. Build a deterministic engine around coding agents so your repository makes continuous, verified progress while you focus on direction and taste.
+          Stop trying to make an AI finish a giant task in one great prompt. Build a deterministic engine around coding agents so your repositories make continuous, verified progress while you focus on direction, outcomes, and taste.
         </p>
         <p>
-          For the story behind the repeated attempts and lessons that shaped this guide, read{" "}
+          For the story behind the repeated attempts and lessons behind this guide, read{" "}
           <a href="https://jonmagic.com/posts/building-a-continuous-software-engine-the-hard-way/">
             Building a Continuous Software Engine the Hard Way
           </a>
-          .
+          . Giving this guide to an agent to build your own implementation? Point it at the complete single-file specification at{" "}
+          <a href="/engine/llms-full.txt" onClick={(event) => event.stopPropagation()}>
+            /engine/llms-full.txt
+          </a>{" "}
+          (or the index at{" "}
+          <a href="/engine/llms.txt" onClick={(event) => event.stopPropagation()}>
+            /engine/llms.txt
+          </a>
+          ).
         </p>
       </header>
 
       <Section id="the-shift">
         <h2>From Prompting to Building an Engine</h2>
         <p>
-          Most engineers move through three stages when working with coding models. Each stage takes reliability out of fragile, one-off chats and puts it into durable machinery you can inspect, test, and trust.
+          Most engineers move through three stages when working with coding models. Each stage moves reliability out of fragile, one-off chats and into durable software you can inspect, test, and trust.
         </p>
 
         <div class="ce-shift-strip">
@@ -40,62 +48,62 @@ export function EngineIndex() {
           <div class="ce-shift-card ce-shift-active">
             <span class="ce-shift-era">Stage 3</span>
             <h3>Engine Architecture</h3>
-            <p>Wrap fresh agent sessions inside deterministic state, verification, recovery, and steering primitives.</p>
+            <p>Wrap fresh agent sessions inside deterministic state, verification, self-stewardship, discovery, and supervision primitives.</p>
           </div>
         </div>
 
         <p>
-          Why call it an <strong>engine</strong> instead of a factory? A factory optimizes for stamping out identical copies of the same widget. Software work is the opposite: every bug fix, vertical slice, refactor, and experiment is unique. You want the consistency, speed, and safety of a reliable machine—without pretending software development is an assembly line.
+          Why call it an <strong>engine</strong> instead of a factory? A factory optimizes for stamping out identical copies of the same widget. Software work is the opposite: every bug fix, vertical feature, refactor, and experiment is unique. You want the consistency, speed, and safety of a reliable machine without pretending software development is an assembly line.
         </p>
         <p>
-          The key insight is counterintuitive: <strong>making an AI system more autonomous requires making the loop around it less magical and more boring.</strong> Coding agents excel at reading a codebase, implementing a focused change, and diagnosing a failing test. They are terrible at being their own scheduler, lock manager, process supervisor, or sole judge of their own work. Deterministic code should own the loop and its hard checks, while judging intent belongs to a fresh-context independent reviewer—or a human.
+          The core counterintuitive truth is simple: <strong>making an AI system more autonomous requires making the loop around it less magical and more boring.</strong> Coding agents excel at reading a codebase, implementing a focused change, and diagnosing a failing test. They are unreliable as their own scheduler, lock manager, process supervisor, or sole judge of their own work. Deterministic code owns the loop, budgets, leases, and hard checks, while judging intent belongs to a fresh-context independent reviewer or a human.
         </p>
         <p>
-          This guide teaches the core primitives of a continuous software engine conceptually—no framework lock-in and no giant code dumps. Scan this overview in a minute to grasp the whole machine, then dive into each chapter to learn how to build each primitive, what breaks when you skip it, and how to verify you built it right.
+          This guide defines the core primitives, architectural seams, and adversarial proof obligations of a continuous software engine without tying you to a single language, model vendor, database, or host. Scan this overview to grasp the whole machine, then work through the six chapters to build each primitive, understand what breaks in multi-day unattended runs, and prove you built it right.
         </p>
       </Section>
 
       <Section id="core-ethos">
         <h2>Core Ethos</h2>
         <p>
-          Every architectural decision in this guide flows from six principles. When you hit a design tradeoff while building your own engine, come back to these six rules.
+          Every architectural choice in this guide flows from six principles. When you hit a design tradeoff while building your own engine, come back to these six rules.
         </p>
 
         <ol class="ce-ethos-list">
           <li>
             <div>
               <strong>The deterministic orchestrator owns the loop.</strong>
-              Ordinary software controls state transitions, leases, timeouts, retries, and landing. Language models do bounded creative and analytical work inside that shell.
+              Ordinary software controls state transitions, leases, rolling budgets, timeouts, retries, and landing. Coding agents perform bounded creative and analytical work inside that shell.
             </div>
           </li>
           <li>
             <div>
-              <strong>Design for failure first.</strong>
-              Expect processes to hang, networks to drop, models to oscillate, and merges to conflict. An unattended engine is defined by how cleanly it recovers, not by its happy path.
+              <strong>Design for failure first, then prove it adversarially.</strong>
+              Expect hung grandchildren, dropped networks, host-load spikes, model oscillation, and ambiguous remote writes. Happy-path unit tests are not proof; crash-boundary and fault-injection tests are.
             </div>
           </li>
           <li>
             <div>
               <strong>Non-blocking over blocking.</strong>
-              Waiting for a human decision, an offline network, or a flaky dependency must never freeze unrelated ready work or hold a worker slot hostage.
+              Waiting for human approval, an offline network, a flaky dependency, or a slow telemetry probe must never freeze unrelated ready work or hold a worker slot hostage.
             </div>
           </li>
           <li>
             <div>
-              <strong>Favor focus over features.</strong>
-              Keep goals small, single-purpose, and independently verifiable. Small slices land cleanly, isolate blame when something breaks, and stay easy for humans to review.
+              <strong>Zoomed-out ambition, zoomed-in goals.</strong>
+              Keep ambitions focused on user and business outcomes with explicit stop rules, and keep goals small, concrete, and independently verifiable so changes land cleanly and isolate blame.
             </div>
           </li>
           <li>
             <div>
-              <strong>Git and files over chat history.</strong>
-              Treat every agent context window as disposable RAM. Intent, contracts, landed outcomes, and coordination belong in version-controlled files and Git history.
+              <strong>Durable external state behind explicit seams.</strong>
+              Treat every agent context window as disposable RAM. Keep intent, contracts, landing provenance, leases, and telemetry behind narrow seams, with Git, SQLite, and plain files as a zero-infrastructure default and databases or hosted services as drop-in alternatives.
             </div>
           </li>
           <li>
             <div>
-              <strong>Approachable, human-readable evidence.</strong>
-              Store raw command output, diffs, review verdicts, and rollback reasons as plain files a tired engineer can open and trust in thirty seconds.
+              <strong>Approachable, human-readable evidence and bounded attention.</strong>
+              Store raw command logs, diffs, review verdicts, and rollback reasons so an engineer can verify ground truth in thirty seconds, and cap human triage queues so the engine never dumps dozens of stale decisions on a person.
             </div>
           </li>
         </ol>
@@ -104,7 +112,7 @@ export function EngineIndex() {
       <Section id="architecture">
         <h2>How the Engine Runs</h2>
         <p>
-          At altitude, the engine is a deterministic pipeline backed by two durable stores. Shared Git holds the source of truth—approved objectives, goal contracts, and landed commits—while a local transactional ledger tracks transient leases, attempt counters, and raw run evidence. Broad intent enters through just-in-time decomposition and tiered admission so bounded slices run autonomously while ambiguous or high-risk boundaries pause cleanly for human judgment.
+          At altitude, the engine is a boring deterministic core surrounded by pluggable seams. Durable intent and landing provenance survive any local wipe, a reconstructible local ledger arbitrates active leases and rolling budgets, and fresh agent sessions execute inside isolated workspaces. Broad direction flows through just-in-time decomposition, tiered admission, native self-stewardship, and stagnation-gated ambition discovery so bounded work compounds autonomously while high-risk boundaries pause cleanly for human judgment.
         </p>
 
         <OverviewArchitectureDiagram />
@@ -116,16 +124,102 @@ export function EngineIndex() {
               Long-lived chat sessions accumulate stale assumptions, silently drift from edited requirements, and lose track of background processes when a context window compacts or a client disconnects. Worse, the same session that wrote a shortcut is primed to rationalize that shortcut during self-review.
             </p>
             <p>
-              When a deterministic orchestrator fires up short-lived, single-purpose sessions in fresh worktrees, every attempt starts clean, every failure leaves inspectable evidence on disk, and every judgment happens with zero attachment to how hard the builder tried.
+              When a deterministic orchestrator fires up short-lived, single-purpose sessions in fresh sandboxes, every attempt starts clean, every failure leaves inspectable raw evidence on disk, and every judgment happens with zero attachment to how hard the builder tried.
             </p>
           </div>
         </details>
       </Section>
 
-      <Section id="primitives">
-        <h2>The Five Core Primitives</h2>
+      <Section id="seams-map">
+        <h2>Explicit Seams vs. Suggested Defaults</h2>
         <p>
-          Build these five primitives in order. Each chapter starts with the simplest mental model, highlights the concrete failure modes it prevents, and finishes with a verification checklist.
+          A common mistake when building an engine is hard-wiring Git CLI calls, one SQLite schema, one model SDK, one ticket tracker, or one transport directly into the scheduler. Keep those concerns behind narrow seams. Each seam below defines the invariant your core relies on, a pragmatic low-friction default, and interchangeable alternatives.
+        </p>
+
+        <table>
+          <thead>
+            <tr>
+              <th>Seam</th>
+              <th>Required Invariant</th>
+              <th>Suggested Default</th>
+              <th>Valid Alternatives</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Goal &amp; Ambition Store</strong></td>
+              <td>Immutable content-hashed goal contracts; zoomed-out ambition; isolated discovery candidates</td>
+              <td>Markdown files in Git + non-branch Git ref for candidates</td>
+              <td>Postgres, document store, or issue tracker with content hashing</td>
+            </tr>
+            <tr>
+              <td><strong>Landing Provenance</strong></td>
+              <td>Durable mapping of landed goal, contract hash, attempt, and ambition ID to commit</td>
+              <td>Structured Git commit trailers on target branch</td>
+              <td>External release ledger keyed to commit SHAs</td>
+            </tr>
+            <tr>
+              <td><strong>Local Ledger &amp; Fencing</strong></td>
+              <td>Atomic leases with monotonic fencing tokens, retry memory, and rolling budgets; reconstructible from provenance</td>
+              <td>Embedded SQLite in WAL mode</td>
+              <td>Postgres or any transactional store with CAS updates</td>
+            </tr>
+            <tr>
+              <td><strong>Workspace Isolation</strong></td>
+              <td>Clean per-attempt sandbox that never mutates a human checkout or another worker</td>
+              <td>Disposable Git worktrees</td>
+              <td>Ephemeral containers, microVMs, cloud sandboxes, or CoW clones</td>
+            </tr>
+            <tr>
+              <td><strong>Evidence &amp; Telemetry</strong></td>
+              <td>Append-only raw run artifacts (logs, diffs, verdicts, model metadata) with read-only query tools</td>
+              <td>Plain run directories + JSONL + read-only CLI/MCP</td>
+              <td>Object storage (S3/GCS), log pipelines, or analytics warehouse</td>
+            </tr>
+            <tr>
+              <td><strong>Execution &amp; Model Routing</strong></td>
+              <td>Role and content-kind profiles (<code>code</code>, <code>prose</code>, <code>review</code>, <code>planner</code>, <code>judge</code>) with fallbacks; read-only roles refuse writes</td>
+              <td>Coding-agent SDK sessions + deterministic shell commands</td>
+              <td>Direct model API adapters, alternate harnesses, or remote runners</td>
+            </tr>
+            <tr>
+              <td><strong>Process Watchdog</strong></td>
+              <td>Isolated process tree killed cleanly on timeout, livelock, or orchestrator death</td>
+              <td>Detached POSIX process group (<code>setsid</code> + owner-death pipe)</td>
+              <td>OS cgroups, job objects, or container lifecycle termination</td>
+            </tr>
+            <tr>
+              <td><strong>Intake &amp; Approval Transport</strong></td>
+              <td>Thin adapters that create contracts, surface capped decisions, and deduplicate callbacks</td>
+              <td>CLI + proposal/promotion PRs + local dashboard actions</td>
+              <td>Issue trackers, chat ops, RFC folders, or custom web apps</td>
+            </tr>
+            <tr>
+              <td><strong>Distributed Lease &amp; Sync</strong></td>
+              <td>Atomic CAS claim leases with TTL, clock-skew margin, and transient retry; non-destructive sync</td>
+              <td>Atomic CAS Git refs + in-memory 3-way pull + FF push</td>
+              <td>Redis, etcd, DynamoDB, or Postgres locks + merge queues</td>
+            </tr>
+            <tr>
+              <td><strong>Event Stream &amp; Observability</strong></td>
+              <td>Cursor-resumable domain event stream and bounded local status that never block workers</td>
+              <td>Local HTTP dashboard over SSE + JSONL event log</td>
+              <td>WebSockets, Kafka/NATS, OpenTelemetry, webhooks, or TUI</td>
+            </tr>
+            <tr>
+              <td><strong>Fleet Supervision &amp; Upgrade</strong></td>
+              <td>External supervisor owns restarts; engine exposes drain, <code>selfcheck</code>, version, and landing readiness</td>
+              <td>OS service manager (<code>launchd</code> / <code>systemd</code>) + upgrade CLI</td>
+              <td>Kubernetes, Nomad, or container fleet orchestrator</td>
+            </tr>
+          </tbody>
+        </table>
+      </Section>
+
+      <Section id="primitives">
+        <h2>The Six Core Primitives</h2>
+        <p>
+          Build these six primitives in order. Each chapter explains the mental model, calls out the seams and concrete failure modes learned from multi-day unattended operation, and ends with adversarial verification criteria.
         </p>
 
         <ol class="ce-chapter-cards">

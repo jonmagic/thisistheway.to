@@ -4,113 +4,113 @@ import { MultiplayerSyncDiagram } from "@/components/diagrams/ContinuousDiagrams
 
 export function MultiplayerCoordinationPage() {
   return (
-    <EngineLayout title="5. Multiplayer & Multi-Machine Coordination">
+    <EngineLayout title="5. Multiplayer, Multi-Repo & Distributed Coordination">
       <header class="ce-intro">
-        <p class="ce-eyebrow">Chapter 05 • Teams &amp; Multiple Machines</p>
-        <h1>Multiplayer &amp; Multi-Machine Coordination</h1>
+        <p class="ce-eyebrow">Chapter 05 • Teams, Peer Machines &amp; Sibling Repos</p>
+        <h1>Multiplayer, Multi-Repo &amp; Distributed Coordination</h1>
         <p>
-          Eventually you want more than one laptop running the engine—or a whole team feeding goals into the same repository alongside human commits. You do not need a central coordinator database or a single hard-wired ticketing workflow to get there; Git already gives you the shared primitives you need.
+          Sooner or later you run the engine across multiple machines, let teammates push alongside it, and coordinate repositories that depend on one another. Put intake transports, remote sync, and distributed leases behind explicit seams so a solo developer can start with plain Git while a larger team can swap in databases, lock services, or hosted trackers without rewriting the orchestrator.
         </p>
       </header>
 
       <Section id="git-native-multiplayer">
-        <h2>Sharing One Repository Across Humans and Machines</h2>
+        <h2>Sharing Work Across Humans and Peer Machines</h2>
         <p>
-          Because Chapter 1 put goal contracts and landed trailers in Git rather than a private database, multiplayer starts from a major advantage: teammates and multiple machines already share the same source of truth. Humans can push ordinary commits to <code>main</code> at any moment, and every engine instance rebases safely onto teammate work before landing.
-        </p>
-        <p>
-          To scale cleanly from one workstation to a team, add three coordination layers on top of the remote Git host: pluggable admission transports, bidirectional remote sync, and atomic remote ref leases.
+          Because Chapter 1 separates durable intent and landing provenance from local operational state, teammates and multiple machines already read the same authoritative truth. Humans can push ordinary commits at any time, and peer engines rebase cleanly onto teammate work before landing. Scaling from one laptop to a team requires three clean seams: pluggable intake transports, non-destructive remote sync, and atomic distributed claim leases.
         </p>
 
         <MultiplayerSyncDiagram />
       </Section>
 
       <Section id="pluggable-intake">
-        <h2>Pluggable Admission Transports (Keep Policy Out of Your Host)</h2>
+        <h2>Pluggable Intake &amp; Approval Transport Seam</h2>
         <p>
-          Keep the engine’s core completely agnostic about <em>where</em> teammates propose work. Every collaborative workflow—whether a CLI command, a design-doc pull request, a Slack command, or an issue tracker—should act as a thin <strong>pluggable intake adapter</strong> that writes a standard Markdown goal or objective contract into the same Git queue governed by Chapter 4’s admission policy.
+          Keep the core orchestrator agnostic about where teammates propose work or click approve. Every team surface acts as a thin adapter behind the <strong>Intake &amp; Approval Transport seam</strong> that writes standard goal or objective contracts into the store governed by Chapter 4’s admission policy:
         </p>
 
         <div class="ce-grid-2">
           <div class="ce-card">
-            <h3 class="ce-card-title">Pattern: Ticket → Researched Proposal PR</h3>
+            <h3 class="ce-card-title">Suggested Default: CLI, Proposal PRs &amp; Local Dashboard</h3>
             <p>
-              One popular implementation of the <strong>human-gated</strong> tier: an adapter reads a rough ticket or issue, researches the codebase, and opens a proposal PR containing only the objective or goal contract—iterating on review comments and activating work only once a human merges it.
+              Commit objectives directly via CLI, turn rough tickets into researched proposal PRs that activate only on merge, and approve or dismiss parked items from an authenticated, opt-in local triage UI that revalidates every action against current authoritative state.
             </p>
           </div>
           <div class="ce-card">
-            <h3 class="ce-card-title">Other Valid Transports</h3>
+            <h3 class="ce-card-title">Valid Alternatives: Trackers, Chat Ops &amp; Web Apps</h3>
             <p>
-              Another team might commit an approved objective directly via CLI, merge an RFC Markdown file, or sync from an internal tracker. Because Git holds the contract, swapping or combining adapters never touches the orchestrator core.
-            </p>
-          </div>
-        </div>
-
-        <ul>
-          <li><strong>Approve the objective, not every slice.</strong> Even when a team uses proposal PRs for new ambiguous requests, merge the <em>objective</em> once and let Chapter 4’s just-in-time decomposer auto-admit the bounded vertical slices underneath it—instead of forcing teammates to rubber-stamp ten tiny PRs for one feature.</li>
-          <li><strong>Deduplicated status callbacks.</strong> If an intake adapter mirrors lifecycle notices (started, escalated, landed) back to an external ticket or thread, key every callback by run or event marker so retries and multiple peer machines never post duplicate updates.</li>
-        </ul>
-      </Section>
-
-      <Section id="bidirectional-sync">
-        <h2>Bidirectional Remote Sync Without Dirtying Checkouts</h2>
-        <p>
-          When multiple laptops or teammates push to <code>main</code>, local engine instances must pull remote commits continuously and push landed goals promptly—without breaking a human’s active working tree or rewriting shared history.
-        </p>
-        <div class="ce-grid-2">
-          <div class="ce-card">
-            <h3 class="ce-card-title">In-Memory 3-Way Merge Pull</h3>
-            <p>
-              Fetch remote updates and reconcile local refs using Git’s in-memory merge machinery (or a dedicated sync worktree) rather than mutating the user’s checked-out working directory. If remote and local diverged cleanly on unrelated files, converge without touching the human’s editor.
-            </p>
-          </div>
-          <div class="ce-card">
-            <h3 class="ce-card-title">Verified Fast-Forward-Only Push</h3>
-            <p>
-              Never force-push shared branches. Before pushing a landed goal, fetch, rebase onto remote HEAD if needed, re-run the pre-landing health check on the rebased commit, and push with fast-forward-only semantics. If another machine beat you by a second, retry the rebase-and-verify loop cleanly.
+              Back the exact same seam with Jira, Linear, Slack commands, RFC directories, or internal engineering portals. Whatever surface you choose, key outbound status callbacks by run or event marker so retries and peer machines never post duplicate comments.
             </p>
           </div>
         </div>
       </Section>
 
-      <Section id="atomic-ref-leases">
-        <h2>Atomic Remote Git Ref Leases</h2>
+      <Section id="distributed-leases-and-sync">
+        <h2>Distributed Lease &amp; Bidirectional Sync Seam</h2>
         <p>
-          Running the engine on two laptops (say, your desktop and a cloud workstation) introduces a classic distributed-systems race: both machines see the same ready goal on <code>main</code> and start burning tokens building it simultaneously.
+          Running workers on two machines introduces two races: both machines may build the same ready goal simultaneously, and remote commits may arrive while a local checkout is busy. Handle both behind a <strong>Distributed Lease &amp; Sync seam</strong>.
         </p>
         <p>
-          You can solve this with zero external lock servers by using <strong>atomic compare-and-swap pushes to dedicated Git refs</strong> (for example, <code>refs/leases/&lt;goal-id&gt;</code>) storing a tiny commit or blob payload containing the owner machine ID, lease expiry timestamp, and contract hash:
+          For sync, never dirty a human’s active working tree or force-push shared history. The suggested Git default combines an <strong>in-memory 3-way merge pull</strong> (or dedicated sync worktree) with <strong>verified fast-forward-only pushes</strong> that rebase and re-run health checks before pushing; teams on hosted merge queues can plug into that API instead.
+        </p>
+        <p>
+          For distributed claim arbitration, require an <strong>atomic compare-and-swap (CAS) lease</strong> with a TTL, periodic heartbeat, and clock-skew margin. Dedicated non-branch Git refs (such as <code>refs/leases/&lt;goal-id&gt;</code>) give you CAS semantics with zero extra infrastructure; Redis, etcd, DynamoDB, or Postgres conditional locks fit the exact same interface:
         </p>
         <ol>
-          <li><strong>Acquire with compare-and-swap (CAS).</strong> Push the new lease ref with an expected old OID of all-zeros (creating a new ref) or the exact OID of an expired lease you just inspected. Git’s remote server enforces atomicity: if two machines push simultaneously, exactly one succeeds and the other is rejected immediately.</li>
-          <li><strong>Heartbeat with a TTL and clock-skew margin.</strong> While a worker runs, periodically CAS-update its lease ref to extend the expiration timestamp. Any other machine considering reclaiming an expired lease must wait until <code>expiry + clock_skew_margin</code> has passed so slightly drifted laptop clocks never steal a live lease.</li>
-          <li><strong>Release cleanly on exit.</strong> Delete the lease ref via CAS matching your own OID when the attempt finishes or parks, so peers can pick up retries without waiting for the TTL.</li>
+          <li><strong>Acquire with CAS.</strong> Create or reclaim a lease only when the expected prior state matches (empty or past <code>expiry + clock_skew_margin</code>). If two machines race, exactly one succeeds and the other immediately picks a different goal.</li>
+          <li><strong>Distinguish lease loss from transient network glitches.</strong> Real multi-day runs expose brief timeouts and ambiguous push results where a write succeeds remotely after timing out locally. Tolerate transient failures while safely inside the lease TTL, reconcile observed remote state rather than relying blindly on a stale local SHA, retry a transient final renewal before discarding verified work, and bound the entire lease operation end-to-end.</li>
+          <li><strong>Always deduplicate at landing via durable provenance.</strong> Leases save tokens; they are never the sole guard against double landing. If Machine A goes offline, its lease expires, Machine B lands the goal, and Machine A wakes up later, Machine A checks landing provenance inside its landing critical section, sees the contract hash already landed, and discards its duplicate cleanly.</li>
         </ol>
 
         <div class="ce-failure-box">
-          <p class="ce-box-label">Failure Mode Prevented: Double Landing After Lease Expiry</p>
+          <p class="ce-box-label">Failure Mode Prevented: Discarding Verified Work on a 1-Second Glitch</p>
           <p>
-            Leases are an optimization to prevent wasted work, never a substitute for landing safety. Suppose Machine A loses Wi-Fi for twenty minutes, its remote lease expires, Machine B reclaims and lands the goal, and then Machine A reconnects and tries to land its copy. Because every landed commit carries structured <strong>commit trailers</strong> (Chapter 1), Machine A fetches remote <code>main</code> inside its landing critical section, sees the goal’s contract hash already landed in Git history, discards its duplicate work cleanly, and never double-lands.
+            Aborting an attempt on the first transient claim-renewal hiccup, or letting a timed-out remote push leave local claim state stale until lease expiry, wastes completed, verified work. Separate confirmed lease loss (another machine owns the ref) from temporary unavailability (retry cleanly inside the remaining TTL).
           </p>
         </div>
+      </Section>
 
-        <details class="ce-disclosure">
-          <summary>Why remote ref leases instead of committing lock files to main?</summary>
-          <div class="ce-disclosure-body">
+      <Section id="multi-repo-coordination">
+        <h2>Coordinating Multiple Repositories &amp; Sibling Dependencies</h2>
+        <p>
+          Once an engine builds libraries and applications across several repositories, the useful unit of work becomes a cross-repository handoff rather than a standalone unit test. Four patterns keep multi-repo fleets sane:
+        </p>
+
+        <div class="ce-grid-2">
+          <div class="ce-card">
+            <h3 class="ce-card-title">Read-Only Portable References</h3>
             <p>
-              Committing lock files to <code>main</code> pollutes project history with noisy acquire/heartbeat/release commits, triggers CI pipelines unnecessarily, and forces constant rebasing for human teammates. Dedicated non-branch refs live cleanly in Git’s ref namespace, support native compare-and-swap pushes, and stay completely invisible in normal branch history and pull requests.
+              Let Repo A inspect sibling Repo B strictly read-only through relative paths or configured environment variables, never through shared mutable worktrees or hardcoded machine-local paths.
             </p>
           </div>
-        </details>
+          <div class="ce-card">
+            <h3 class="ce-card-title">Consumer-Driven Integration Gates</h3>
+            <p>
+              A library’s definition of done belongs to its consumers. Pair unit tests with reciprocal integration, recovery, and workload-compatibility checks that run against the packaged output downstream apps actually import.
+            </p>
+          </div>
+          <div class="ce-card">
+            <h3 class="ce-card-title">Declared Artifact Freshness</h3>
+            <p>
+              Treat gitignored build outputs (<code>dist/</code>, wheels, generated types) as an explicit integration contract using Chapter 2’s <code>postLand</code> and post-pull/rollback rebuild hooks so sibling integration gates never test stale builds.
+            </p>
+          </div>
+          <div class="ce-card">
+            <h3 class="ce-card-title">Branch Policy as a Safety Boundary</h3>
+            <p>
+              Separate exploratory or prototype repositories pinned to an isolated working branch (hard rule: never push to <code>main</code>) from mature library repositories publishing verified packages and handoffs.
+            </p>
+          </div>
+        </div>
       </Section>
 
       <div class="ce-checkpoint">
-        <p class="ce-box-label">How to Know You Built It Right</p>
+        <p class="ce-box-label">Invariants &amp; Adversarial Proof Checklist</p>
         <ul>
-          <li>Teammates can feed work through any intake adapter (CLI, design doc PR, or issue tracker) into the exact same Git contract queue without modifying the orchestrator core.</li>
-          <li>Human-gated proposals iterate on feedback and remain inactive until admitted, while slices under an already-approved objective run autonomously without per-slice approval drag.</li>
-          <li>Starting two machines against the same ready goal causes one to win the CAS remote ref push while the other skips immediately to a different goal.</li>
-          <li>Killing the winning machine lets a peer reclaim after TTL plus clock-skew margin—and if the original machine wakes up later, landing-time trailer deduplication prevents duplicate work from landing on a strictly fast-forward-only remote branch.</li>
+          <li>Any intake adapter (CLI, proposal PR, issue tracker, or dashboard action) writes into the same contract store without touching orchestrator scheduling code, and repeated status callbacks deduplicate cleanly.</li>
+          <li>Starting two machines against the same ready goal causes exactly one to win the CAS lease while the peer moves immediately to another goal.</li>
+          <li>Injecting a single transient lease-renewal timeout inside the valid TTL retries cleanly without discarding verified work, while an ambiguous remote timeout reconciles against observed remote state.</li>
+          <li>Waking a previously disconnected machine after a peer already landed the goal triggers landing-time provenance deduplication so zero duplicate commits land.</li>
+          <li>Cross-repository checks verify portable references (rejecting hardcoded local paths) and current sibling build artifacts rather than stale local outputs.</li>
         </ul>
       </div>
     </EngineLayout>

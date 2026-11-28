@@ -7,110 +7,141 @@ import {
 
 export function LivenessAndRecoveryPage() {
   return (
-    <EngineLayout title="3. Never Getting Stuck: Watchdogs, Recovery & Liveness">
+    <EngineLayout title="3. Never Getting Stuck: Watchdogs, Self-Stewardship & Liveness">
       <header class="ce-intro">
-        <p class="ce-eyebrow">Chapter 03 • Resilience &amp; Liveness</p>
-        <h1>Never Getting Stuck: Watchdogs, Recovery &amp; Liveness</h1>
+        <p class="ce-eyebrow">Chapter 03 • Resilience, Self-Stewardship &amp; Liveness</p>
+        <h1>Never Getting Stuck: Watchdogs, Self-Stewardship &amp; Liveness</h1>
         <p>
-          Most naive agent loops do not fail with a clean crash—they silently freeze at 2 a.m. Treat stuckness as a first-class engineering problem across processes, retries, networks, and the scheduler state machine itself.
+          Naive agent loops rarely fail with a clean crash; they silently freeze at 2 a.m., leak zombie test runners under host load, or pile up dozens of stale escalations that pull you back into babysitting. Treat process cleanup, native self-stewardship, rolling budgets, and scheduler liveness as core engine primitives.
         </p>
       </header>
 
       <Section id="process-watchdogs">
-        <h2>Detached Process-Group Watchdogs &amp; Orphan Cleanup</h2>
+        <h2>Process Supervision Seam, Orphan Cleanup &amp; Clean Exit</h2>
         <p>
-          A coding agent rarely runs as a single process. It launches test runners, compilers, headless browsers, and local dev servers. If the agent times out—or if the orchestrator itself receives <code>SIGKILL</code> or crashes—killing only the direct child PID leaves orphaned grandchildren holding file locks, open ports, and gigabytes of RAM.
+          A coding agent spawns test runners, compilers, headless browsers, and local servers. If an attempt times out or the orchestrator receives <code>SIGKILL</code>, killing only the direct child PID leaves orphaned grandchildren holding file locks, ports, and CPU. In real multi-repo runs, leaked test helpers can multiply into over a hundred stray processes and drive host load sky-high.
         </p>
         <p>
-          Run every attempt inside its own <strong>detached process group</strong> (via <code>setsid</code> or platform process-group isolation) supervised by a lightweight watchdog that watches both a wall-clock timeout and an <strong>owner-death signal</strong> (such as a parent-death pipe or kernel notification). When a timeout fires or the orchestrator disappears, the watchdog sends termination signals to the <em>entire negative process group ID</em>, guaranteeing that grandchildren die cleanly too.
+          Put process lifecycle behind a <strong>Process Watchdog seam</strong>. The suggested local default runs every command inside a detached POSIX process group (<code>setsid</code>) wrapped by a tiny watchdog holding a parent-death pipe from the orchestrator; OS cgroups, Windows job objects, or ephemeral container termination fit the same interface. Enforce three rules:
         </p>
+        <ul>
+          <li><strong>Kill the entire tree on exit, timeout, or owner death.</strong> When the command finishes, its backstop deadline fires, or the pipe closes because the orchestrator died (even via <code>SIGKILL</code>), send terminate-then-kill signals to the entire process group.</li>
+          <li><strong>Add an explicit clean-exit backstop.</strong> Dangling SDK sockets or open handles can keep the orchestrator process alive after logging “stopped,” blocking an external service manager from restarting it. After graceful teardown, enforce a short bounded exit deadline.</li>
+          <li><strong>Design tests for host load.</strong> Avoid brittle sub-second timing assumptions in chaos and integration tests, warm freshly generated wrapper scripts, and attach cleanup hooks to every spawned helper.</li>
+        </ul>
 
         <WatchdogRecoveryDiagram />
       </Section>
 
       <Section id="classifying-stuckness">
-        <h2>Distinguishing Livelock, Network Drops, and Thrashing</h2>
+        <h2>Classifying Stuckness &amp; Climbing the Retry Ladder</h2>
         <p>
-          A wall-clock timeout is a blunt instrument. Before you burn through a goal’s retry budget—or wait thirty minutes for a hopeless run—classify why an attempt is not making progress:
+          A wall-clock timeout is a blunt instrument. Before spending a goal’s retry budget, classify why an attempt stopped advancing:
         </p>
 
         <div class="ce-grid-2">
           <div class="ce-card">
-            <h3 class="ce-card-title">Livelock Detection</h3>
+            <h3 class="ce-card-title">Livelock vs. Hung Silence</h3>
             <p>
-              The agent stays busy—emitting tokens, re-reading files, or polling commands—yet produces zero meaningful file changes over a sustained window. Abort early instead of paying for twenty minutes of circular narration.
+              Distinguish a hung attempt (zero output and zero file changes) from a livelocked attempt (steady token output or polling with zero file edits over a sustained window). Abort both early instead of paying for circular narration.
             </p>
           </div>
           <div class="ce-card">
             <h3 class="ce-card-title">Network-Drop Parking</h3>
             <p>
-              Model API errors, DNS drops, or laptop sleep are environment outages, not code bugs. Park the goal in a waiting state with exponential backoff <strong>without decrementing its retry budget</strong> so an overnight Wi-Fi hiccup never permanently escalates healthy goals.
+              Model API errors, connection resets, DNS drops, and laptop sleep are infrastructure outages, not code bugs. Park affected goals with backoff <strong>without consuming retry budget</strong> so an overnight outage never escalates healthy work.
             </p>
           </div>
           <div class="ce-card">
-            <h3 class="ce-card-title">Strategy Rotation Across Retries</h3>
+            <h3 class="ce-card-title">Evidence-Carrying Strategy Rotation</h3>
             <p>
-              Retrying the exact same prompt with the exact same framing usually reproduces the exact same failure. Rotate strategy on each retry: feed the concise failure signature first, narrow the allowed scope, switch to a diagnostic pass, or change model tier.
+              Retrying the identical prompt repeats the identical failure. Climb an explicit retry ladder (<code>direct</code> → <code>diagnose</code> → <code>alternative</code>), carrying concise raw failure evidence forward, narrowing scope, or rotating model profile.
             </p>
           </div>
           <div class="ce-card">
             <h3 class="ce-card-title">Oscillation &amp; File-Reversal Guards</h3>
             <p>
-              Track hashes of candidate diffs and failure signatures across attempts. If Attempt 3 produces the same state or reverts the same lines that Attempt 1 tried (an <code>A → B → A</code> cycle), stop thrashing immediately and escalate to the planner or a human.
+              Hash candidate diffs and normalized failure signatures across attempts. If Attempt 3 repeats Attempt 1 or flips the same lines back and forth (<code>A → B → A</code>), stop thrashing immediately and escalate.
+            </p>
+          </div>
+        </div>
+      </Section>
+
+      <Section id="native-self-stewardship">
+        <h2>Native Self-Stewardship: Eliminating the Babysitter</h2>
+        <p>
+          After running unattended loops for days, a clear pattern emerges: most manual operator interventions are repetitive chores like retrying tasks after a flaky test gets fixed, nudging an almost-done escalation, retrying downstream dependents once an upstream blocker lands, or pruning obsolete escalations after a direction change. Every recurring babysitter action should become native engine behavior.
+        </p>
+
+        <div class="ce-grid-2">
+          <div class="ce-card">
+            <h3 class="ce-card-title">Cross-Task Flake Attribution</h3>
+            <p>
+              Normalize failing check signatures across <em>different</em> tasks. When the same failure hits multiple unrelated goals, prioritize one systemic repair goal and automatically requeue every affected task once that repair lands.
+            </p>
+          </div>
+          <div class="ce-card">
+            <h3 class="ce-card-title">Bounded Pre-Escalation Triage</h3>
+            <p>
+              On an eligible final failure, run one short, read-only, tool-less diagnostic pass over the contract and raw failure evidence. It may grant at most one contract-scoped retry with focused guidance, while never editing files, changing contracts, or approving work.
+            </p>
+          </div>
+          <div class="ce-card">
+            <h3 class="ce-card-title">Retry Hygiene &amp; Dependency Cascades</h3>
+            <p>
+              When an upstream blocker is retried or lands, cascade readiness to blocked dependents automatically. When a goal’s contract changes, wipe stale feedback from the prior revision; when a goal file disappears, abort its in-flight attempt immediately.
+            </p>
+          </div>
+          <div class="ce-card">
+            <h3 class="ce-card-title">Safe Supersession &amp; Retirement</h3>
+            <p>
+              Without cleanup, human pivots leave dozens of obsolete escalations cluttering your triage queue. Allow the planner to retire strictly eligible superseded escalations (untracked, unlinked goals and their blocked descendants) rather than letting dead tasks pile up forever.
             </p>
           </div>
         </div>
 
         <div class="ce-failure-box">
-          <p class="ce-box-label">Failure Mode Prevented: Silent Retry-Budget Burn</p>
+          <p class="ce-box-label">Failure Mode Prevented: The 50-Item Stale Triage Pileup</p>
           <p>
-            If your engine treats a temporary API 503 the same as a failing unit test, a ten-minute provider outage will burn through every ready goal’s retries and leave your entire backlog marked failed by morning. Separate transient infrastructure errors (park and wait) from deterministic task failures (consume a retry and rotate strategy).
+            Early multi-day runs often accumulate dozens of escalated items that are all superseded by later work or stalled behind one fixed flake. Building flake attribution, dependency cascades, pre-escalation triage, and safe supersession directly into the engine turns an overwhelming operator queue into multi-hour zero-intervention runs.
           </p>
         </div>
       </Section>
 
       <Section id="unified-scheduler-liveness">
-        <h2>The Hard Lesson on Scheduler Deadlocks</h2>
+        <h2>One Pure Scheduler, Rolling Budgets &amp; Exhaustive Liveness</h2>
         <p>
-          Even after you harden worker processes and retries, the nastiest hangs hide inside the orchestrator’s own scheduling logic. They happen when readiness rules are scattered across four different places: the dispatcher thinks a goal is blocked on a dependency, the approval queue thinks a slot is occupied, the backoff timer thinks a goal is parked, and the planner thinks active work is still running. Everyone waits for someone else, and the engine sits silently idle forever with zero error messages.
+          The nastiest hangs hide inside the orchestrator’s own scheduling logic when readiness checks are scattered across dispatchers, approval queues, backoff timers, budgets, and planners. Everyone waits for someone else, and the engine sits silently idle with zero error messages.
         </p>
         <p>
-          The cure is architectural simplicity backed by verification:
+          Keep scheduling boring, pure, and exhaustively testable:
         </p>
         <ol>
           <li>
-            <strong>Unify readiness into one pure decision function.</strong> Collect a snapshot of world state—ready goals, active leases, dependency states, parked approvals, network cooldowns, and planner eligibility—and feed it to a single pure function that returns the next concrete action (dispatch, invoke planner, wait on a named timer/event, or complete).
+            <strong>Unify every decision in one pure function.</strong> Snapshot world state (ready goals, active leases, dependency health, parked approvals, network cooldowns, planner eligibility, drain/pause flags, and budget headroom) and pass it to a single pure <code>nextAction(worldState)</code> function.
           </li>
           <li>
-            <strong>Require every wait state to name its wake trigger.</strong> The scheduler must never return “do nothing” unless either all work is terminal or an explicit wake condition exists (a running lease, a backoff deadline, a pending human approval, or an incoming sync poll).
+            <strong>Enforce rolling operational budgets inside the scheduler.</strong> Track rolling model turns, estimated spend, and host API calls in the local ledger. Apply soft shedding first (pause automatic planning and discovery before touching human goals, repairs, or active issue intake) and hard ceilings next (pause new model work while bookkeeping and deterministic verification keep running).
           </li>
           <li>
-            <strong>Verify exhaustive finite-state liveness.</strong> Because the decision function is pure and operates over a small finite set of state flags, write a test that enumerates <em>every reachable combination of states</em>—every mix of ready, blocked, leased, approval-waiting, network-parked, and escalated goals—and asserts that no non-terminal state can ever fall into a silent dead end.
+            <strong>Guard planning passes against races.</strong> Hold a planner-pass lease so two passes never overlap in one checkout, and snapshot both the ambition hash and landing tip before invoking the planner, discarding the reply cleanly if either moved while the planner was thinking.
+          </li>
+          <li>
+            <strong>Require every wait state to name its wake trigger, then model-check every state.</strong> Because <code>nextAction</code> is pure over a compact finite set of state flags, enumerate every reachable combination of flags (thousands of states across readiness, leases, approvals, dependencies, health, budgets, connectivity, and drain) in your test suite and assert that zero non-terminal states can fall into a silent dead end.
           </li>
         </ol>
 
         <SchedulerLivenessDiagram />
-
-        <details class="ce-disclosure">
-          <summary>Why exhaustive finite-state testing beats ad-hoc unit tests for schedulers</summary>
-          <div class="ce-disclosure-body">
-            <p>
-              Hand-written scheduler tests almost always check the transitions you already thought of. Deadlocks live in the awkward four-way corners: for instance, Goal A is waiting for human approval, Goal B depends on Goal A, Goal C is network-parked, and the ambition document still has room for Goal D—should the planner run or stay quiet?
-            </p>
-            <p>
-              When readiness lives in one pure model, checking thousands of finite state combinations takes milliseconds in your ordinary test suite and catches every silent deadlock the moment you add a new state flag.
-            </p>
-          </div>
-        </details>
       </Section>
 
       <div class="ce-checkpoint">
-        <p class="ce-box-label">How to Know You Built It Right</p>
+        <p class="ce-box-label">Invariants &amp; Adversarial Proof Checklist</p>
         <ul>
-          <li>Sending <code>SIGKILL</code> to the orchestrator during an active run leaves zero orphaned test runners or dev servers alive a second later.</li>
-          <li>Disconnecting the network mid-run parks active goals and resumes them cleanly once connectivity returns, with zero retries burned.</li>
-          <li>A mocked attempt that alternates between two broken diffs triggers the <code>A → B → A</code> oscillation guard and escalates instead of looping until budget exhaustion.</li>
-          <li>An automated finite-state liveness test checks every reachable combination of scheduler flags and proves zero silent dead states exist.</li>
+          <li><code>SIGKILL</code> the orchestrator (and separately its entire process group) while a check command and its grandchild hang, and verify zero processes survive.</li>
+          <li>Simulate a dangling handle during shutdown and prove the clean-exit backstop terminates the orchestrator cleanly so an external supervisor can restart it.</li>
+          <li>Disconnect the network mid-run and prove goals park and resume with zero retries burned; feed an <code>A → B → A</code> diff cycle and prove the oscillation guard stops it cleanly.</li>
+          <li>Trigger the same check failure across two unrelated tasks and verify one systemic repair is prioritized and both blocked tasks auto-requeue once the repair lands.</li>
+          <li>Exhaustively model-check every reachable combination of scheduler flags (rolling soft/hard budgets, parked approvals, dependencies, health, connectivity, and drain) and prove zero silent deadlocks exist.</li>
         </ul>
       </div>
     </EngineLayout>

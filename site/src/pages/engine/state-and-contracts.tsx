@@ -4,40 +4,48 @@ import { StatePlanesDiagram } from "@/components/diagrams/ContinuousDiagrams";
 
 export function StateAndContractsPage() {
   return (
-    <EngineLayout title="1. State & Contracts Outside the Context Window">
+    <EngineLayout title="1. State, Contracts & Storage Seams">
       <header class="ce-intro">
-        <p class="ce-eyebrow">Chapter 01 • Durable Foundations</p>
-        <h1>State &amp; Contracts Outside the Context Window</h1>
+        <p class="ce-eyebrow">Chapter 01 • Durable Foundations &amp; Seams</p>
+        <h1>State, Contracts &amp; Storage Seams</h1>
         <p>
-          A coding agent’s context window is working memory, not a database. Before you automate a single retry or parallel worker, move intent, isolation, ownership, and proof onto disk and into Git.
+          A coding agent’s context window is working memory, not a database. Before automating a single retry or parallel worker, put intent, landing provenance, active ownership, raw evidence, and workspace isolation behind explicit seams outside the chat window.
         </p>
       </header>
 
       <Section id="why-context-fails">
-        <h2>Why Context Windows Are Ephemeral</h2>
+        <h2>Why Context Windows Are Ephemeral (and Where the Seams Go)</h2>
         <p>
-          In an interactive chat, it is tempting to keep the specification, progress notes, and decision history inside the conversation. The moment your engine runs continuously—across retries, machine restarts, or parallel workers—chat memory breaks down. Context windows fill up, get compacted, or vanish when a process crashes. Two workers cannot share a chat transcript safely, and a human cannot edit a requirement mid-flight by editing a message from forty minutes ago.
+          In an interactive chat, keeping requirements, progress notes, and decisions inside the conversation feels convenient. Once an engine runs continuously across retries, machine restarts, or parallel workers, chat memory breaks down. Context windows fill up, compact, or vanish when a process crashes. Two workers cannot safely share a chat transcript, and a human cannot revise a requirement mid-flight by editing a message from forty minutes ago.
         </p>
         <p>
-          The fix is to split your engine into three clean planes: <strong>shared Git state</strong> for durable truth, a <strong>local transactional ledger</strong> for fast coordination on one machine, and <strong>ephemeral Git worktrees</strong> where agents can do messy work and be discarded cleanly.
+          Split state across three explicit seams: a <strong>durable intent and provenance seam</strong> for authoritative truth, a <strong>reconstructible local ledger and evidence seam</strong> for fast coordination on one machine, and an <strong>isolated workspace seam</strong> where agents can do messy work and be discarded cleanly. Throughout this guide, Git, Markdown files, SQLite, and local run directories appear as a suggested zero-infrastructure default, while any database, object store, or sandbox runtime that satisfies the seam contract works just as well.
         </p>
 
         <StatePlanesDiagram />
       </Section>
 
       <Section id="goal-contracts">
-        <h2>Markdown Goal Files with Content-Hashed Contracts</h2>
+        <h2>Zoomed-Out Ambitions vs. Content-Hashed Goal Contracts</h2>
         <p>
-          Represent each unit of work as a plain Markdown file checked into the repository—say under a dedicated goals directory. Keep the format readable by both humans and tools: a small metadata header (identifier, prerequisites, risk tier, optional metric) followed by plain-English intent, scope boundaries, and acceptance criteria.
+          Separate long-term direction from executable work items inside your <strong>Goal &amp; Ambition Store seam</strong> (suggested default: Markdown files checked into Git; alternatives: Postgres, a document store, or an issue tracker):
         </p>
+        <ul>
+          <li>
+            <strong>Ambition stays zoomed out.</strong> Record the problem being solved, who benefits, end-state success criteria, architectural constraints, and explicit stop conditions. Ordinary goal authoring and automated planning should never edit the active ambition document.
+          </li>
+          <li>
+            <strong>Goals stay zoomed in.</strong> Each goal describes one small, independently verifiable change: observable behavior, explicit non-goals, prerequisites, risk or approval policy, optional metric, and acceptance checks.
+          </li>
+        </ul>
         <p>
-          The critical trick is treating the <strong>content hash of the goal file</strong> as the immutable contract identifier for any running attempt. When the orchestrator starts an attempt, it hashes the exact bytes of the goal file and binds that hash to the worker’s lease.
+          Treat the <strong>content hash of the goal’s behavioral fields</strong> (title, body, approval policy, executor, verification command, and metric) as the immutable contract identifier for any running attempt. Exclude scheduling hints such as priority, dependency ordering, or retry budget from the hash so reprioritizing a queue never invalidates healthy in-flight work.
         </p>
 
         <div class="ce-failure-box">
-          <p class="ce-box-label">Failure Mode Prevented: Stale Work Landing Over Edited Intent</p>
+          <p class="ce-box-label">Failure Mode Prevented: Stale Work &amp; Zombie Feedback</p>
           <p>
-            You kick off a goal, then realize five minutes later that a constraint is wrong and edit the Markdown file on <code>main</code>. Without contract hashing, the in-flight worker finishes building the old specification and lands outdated code right after your edit. With content-hashed contracts, the orchestrator checks the live file hash before landing, sees the mismatch, marks the old attempt <strong>superseded</strong>, discards its branch, and dispatches a fresh attempt against the new contract.
+            Suppose a worker starts a goal, and five minutes later you edit the contract or delete the goal outright. Without contract hashing and lifecycle reconciliation, the worker finishes the outdated spec and lands stale code or keeps replaying review notes from the old contract. Check live contracts continuously: if a goal is deleted mid-flight, abort the worker and free its slot immediately; if its content hash changes, mark the running attempt <strong>superseded</strong>, clear stale review feedback tied to the old contract, and start fresh against the new hash. Reconcile dependency graphs (unknown, cyclic, or restored prerequisites) in one deterministic, order-independent pass.
           </p>
         </div>
 
@@ -45,114 +53,111 @@ export function StateAndContractsPage() {
           <summary>What belongs in a goal contract vs. what stays out?</summary>
           <div class="ce-disclosure-body">
             <p>
-              Include what must be true when the goal finishes: the observable behavior, explicit non-goals, any prerequisite goal IDs, and the verification command or acceptance check.
+              Include what must be true when the goal finishes: the observable behavior, scope boundaries, explicit non-goals, prerequisites, and the verification check or target metric.
             </p>
             <p>
-              Leave out transient execution state like retry counts, worker PIDs, or timestamps. Putting mutable runtime noise inside goal files creates endless merge conflicts between teammates and pollutes Git history.
+              Keep transient runtime noise (retry counts, worker PIDs, timestamps, and active lease holders) out of the contract store. Storing mutable runtime churn inside shared intent files creates merge conflicts and hides real requirement changes.
             </p>
           </div>
         </details>
       </Section>
 
       <Section id="worktrees-and-trailers">
-        <h2>Disposable Git Worktrees &amp; Commit Trailers</h2>
+        <h2>Workspace Isolation &amp; Durable Landing Provenance</h2>
         <p>
-          Never let an autonomous agent edit your primary checkout. For every attempt, create an isolated Git worktree checked out at the current target commit, run the agent inside that directory, and delete the worktree once the attempt lands or fails.
+          Never let an autonomous agent edit a human’s primary checkout. Behind your <strong>Workspace Isolation seam</strong>, create a fresh sandbox at the current target commit for each attempt, link or mount read-only project dependencies so real builds and tests work, and delete the sandbox once the attempt lands or fails. Disposable Git worktrees are the simplest local default; ephemeral containers, microVMs, cloud sandboxes, or copy-on-write filesystem clones fit the same interface.
         </p>
         <p>
-          Isolation buys you three guarantees immediately: parallel workers cannot clobber each other’s untracked files, a failed experiment leaves zero debris on your working branch, and a human can keep using their main checkout without fighting the engine over staged files.
-        </p>
-        <p>
-          When an attempt succeeds and lands on the target branch, stamp the commit message with structured <strong>Git commit trailers</strong>—plain <code>Key: value</code> lines at the bottom of the commit message recording the goal identifier, the exact contract hash that was satisfied, and the run identifier.
+          Behind your <strong>Landing Provenance seam</strong>, attach an atomic provenance record to every landed change naming the goal ID, exact contract hash, attempt ID, and originating ambition or discovery hypothesis. The suggested default is plain <code>Key: value</code> Git commit trailers on the target branch; teams using external release systems can back the same seam with a durable deployment ledger keyed to commit SHAs.
         </p>
 
         <div class="ce-grid-2">
           <div class="ce-card">
-            <h3 class="ce-card-title">Why trailers beat status files</h3>
+            <h3 class="ce-card-title">Why atomic provenance beats status files</h3>
             <p>
-              A separate JSON status file can drift from actual Git history after a revert, cherry-pick, or crash. Trailers travel atomically with the commit itself: if the commit is on <code>main</code>, the goal landed; if the commit was reverted, the history shows that too.
+              A separate mutable status file drifts from reality after a revert, cherry-pick, or crash. Provenance tied directly to the landed commit travels with history: if the commit is on the branch, the contract landed; if it was reverted, history shows that too.
             </p>
           </div>
           <div class="ce-card">
-            <h3 class="ce-card-title">Rebuilding from scratch</h3>
+            <h3 class="ce-card-title">Rebuilding from scratch after a wipe</h3>
             <p>
-              If you delete your entire local database and restart the engine, scanning commit trailers on <code>main</code> tells the orchestrator exactly which goal contracts have already landed so it never blindly re-runs finished work.
+              Delete your entire local ledger and restart the engine. Scanning landing provenance on the target branch tells the orchestrator which goal contracts already shipped so it never re-runs finished work, and ambition attribution links landed outcomes back to the direction that proposed them.
             </p>
           </div>
         </div>
       </Section>
 
       <Section id="evidence-and-ledger">
-        <h2>Raw Evidence Directories &amp; the Local Transactional Ledger</h2>
+        <h2>Raw Evidence, Local Ledger Fencing &amp; Degraded Local Status</h2>
         <p>
-          Every attempt should write its raw artifacts to a dedicated, append-only evidence directory outside Git: the exact contract snapshot, the full git diff, verbatim stdout/stderr from every test or lint command, and the independent reviewer’s verdict. Never rely solely on an agent’s summary of what happened—store the raw logs so both humans and later retry passes can inspect ground truth.
+          Behind your <strong>Evidence &amp; Telemetry seam</strong>, write raw append-only artifacts for every attempt outside source control: the exact contract snapshot, prompt, tool and event stream, full diff, verbatim stdout/stderr from every check, review verdict, and which model profile and reasoning effort ran. Local run directories with JSONL logs are the simplest default; object storage or log pipelines back the same contract. Never rely on an agent’s summary alone when raw logs give humans and retry passes ground truth.
         </p>
         <p>
-          Alongside the evidence directory, maintain a small <strong>local transactional ledger</strong> (for example, a single embedded database file in write-ahead-log mode). Keep the boundary between the ledger and Git razor-sharp:
+          Alongside raw evidence, keep a small <strong>Local Operational Ledger seam</strong> (suggested default: embedded SQLite in WAL mode; alternative: Postgres or another transactional store). Keep the responsibility split razor-sharp:
         </p>
 
         <table>
           <thead>
             <tr>
               <th>Concern</th>
-              <th>Shared Git State</th>
-              <th>Local Transactional Ledger</th>
+              <th>Durable Intent &amp; Provenance Seam</th>
+              <th>Local Operational Ledger Seam</th>
             </tr>
           </thead>
           <tbody>
             <tr>
-              <td>Goal intent &amp; acceptance</td>
-              <td>Authoritative (Markdown files)</td>
-              <td>Cached index + content hash only</td>
+              <td>Ambition &amp; goal contracts</td>
+              <td>Authoritative (e.g. Markdown in Git, or DB)</td>
+              <td>Cached index + behavioral content hash</td>
             </tr>
             <tr>
-              <td>Did a goal land?</td>
-              <td>Authoritative (commit trailers on branch)</td>
-              <td>Derived mirror, rebuilt on startup</td>
+              <td>Did a contract land?</td>
+              <td>Authoritative (e.g. commit trailers, or release ledger)</td>
+              <td>Derived mirror rebuilt on startup</td>
             </tr>
             <tr>
-              <td>Who owns an active attempt?</td>
-              <td>Optional remote ref lease (Ch. 5)</td>
+              <td>Active attempt ownership</td>
+              <td>Distributed CAS lease seam (Ch. 5)</td>
               <td>Authoritative local lease + expiry</td>
             </tr>
             <tr>
               <td>Stale-writer protection</td>
-              <td>Re-check contract hash at landing</td>
-              <td>Monotonic fencing token per lease</td>
+              <td>Re-check live contract hash at landing</td>
+              <td>Strictly increasing monotonic fencing token</td>
             </tr>
             <tr>
-              <td>Retries, cooldowns &amp; evidence paths</td>
-              <td>Never committed to repo</td>
+              <td>Retries, budgets, parked approvals &amp; evidence</td>
+              <td>Never committed to source branch</td>
               <td>Authoritative local operational history</td>
             </tr>
           </tbody>
         </table>
 
-        <h3>Why Monotonic Fencing Tokens Matter</h3>
+        <h3>Monotonic Fencing Tokens, Portable References &amp; Slow-VCS Resilience</h3>
         <p>
-          Suppose Attempt 1 stalls on a slow disk or sleeping laptop, its lease expires, and the orchestrator starts Attempt 2. Five minutes later, Attempt 1 wakes up and tries to report success or land its branch. A simple boolean lock cannot tell whether a late writer still owns the lease.
+          Three small details learned in production save hours of debugging later:
         </p>
-        <p>
-          Give every lease acquisition a strictly increasing integer—a <strong>monotonic fencing token</strong> (token 41 for Attempt 1, token 42 for Attempt 2). Every ledger write and every landing step must prove its token is still the highest token issued for that goal. Attempt 1 presents token 41, the orchestrator sees token 42 is active, and Attempt 1’s zombie write is rejected atomically.
-        </p>
-
-        <details class="ce-disclosure">
-          <summary>What happens when you wipe the local ledger?</summary>
-          <div class="ce-disclosure-body">
-            <p>
-              Treat the local ledger as reconstructible operational state. On startup, reconcile the ledger against Git: scan goal files for current contract hashes, scan branch commit trailers for already-landed contracts, and prune any orphaned worktrees whose leases no longer exist. You may lose retry counters from a wiped disk, but you never lose truth about what shipped.
-            </p>
-          </div>
-        </details>
+        <ul>
+          <li>
+            <strong>Monotonic fencing tokens stop zombie writes.</strong> Give every lease acquisition a strictly increasing integer (token 41 for Attempt 1, token 42 for Attempt 2). Every ledger update and landing step must prove its token is still the highest issued for that goal so a waking, expired worker is rejected atomically.
+          </li>
+          <li>
+            <strong>Ban hardcoded local paths and use portable references.</strong> When a project references a sibling repository or external spec, resolve it through relative paths or configured environment variables (read-only), never machine-specific absolute paths that break on another laptop or CI runner.
+          </li>
+          <li>
+            <strong>Serve degraded local status when the VCS stalls.</strong> Validate trusted repository metadata directly from disk and let your status command report recorded tasks, decisions, and leases from the local ledger even if local Git or remote network calls hang.
+          </li>
+        </ul>
       </Section>
 
       <div class="ce-checkpoint">
-        <p class="ce-box-label">How to Know You Built It Right</p>
+        <p class="ce-box-label">Invariants &amp; Adversarial Proof Checklist</p>
         <ul>
-          <li>You can kill the engine mid-run, delete the local ledger, restart it, and it recognizes every previously landed goal solely from Git commit trailers without re-running them.</li>
-          <li>Editing a goal Markdown file while an attempt is running causes the stale attempt to be rejected as superseded before it can touch the target branch.</li>
-          <li>An expired worker attempting to commit or update state with an older fencing token is refused deterministically.</li>
-          <li>Every finished or failed run leaves a single inspectable folder containing raw gate logs, the exact diff, and the contract hash that produced it.</li>
+          <li>Kill the engine mid-run, delete the entire local ledger, restart it, and verify it reconstructs every landed goal from durable provenance without re-running finished work.</li>
+          <li>Edit a goal’s behavioral text mid-flight and prove the running attempt is rejected as superseded and its old review feedback is cleared; change only its priority or retry budget and prove healthy in-flight work is not invalidated.</li>
+          <li>Delete a goal while a worker is active and verify the worker aborts promptly and frees its slot.</li>
+          <li>Present an expired lease with an older fencing token to both ledger writes and the landing critical section, and prove it is refused deterministically.</li>
+          <li>Simulate a hung VCS binary and verify local status returns recorded decisions and leases within a strict timeout instead of hanging.</li>
         </ul>
       </div>
     </EngineLayout>

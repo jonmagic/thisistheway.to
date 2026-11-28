@@ -8,47 +8,56 @@ export const ENGINE_CHAPTERS = [
   {
     href: "/engine/state-and-contracts",
     num: "01",
-    label: "1. State & Contracts",
-    fullTitle: "State & Contracts Outside the Context Window",
+    label: "1. State & Seams",
+    fullTitle: "State, Contracts & Storage Seams",
     shortLabel: "1. State",
     summary:
-      "Replace ephemeral chat history with content-hashed Markdown goal contracts, isolated Git worktrees, durable commit trailers, raw evidence logs, and a local transactional ledger.",
+      "Replace ephemeral chat history with explicit storage seams for content-hashed contracts, durable landing provenance, reconstructible operational ledgers, and isolated workspaces, using Git and local files as a suggested zero-infrastructure default.",
   },
   {
     href: "/engine/verification-and-landing",
     num: "02",
     label: "2. Verification & Landing",
-    fullTitle: "Independent Verification & Transactional Landing",
+    fullTitle: "Independent Verification, Guardrails & Transactional Landing",
     shortLabel: "2. Verify",
     summary:
-      "Separate building from judging using deterministic gates, fresh-context independent review, rebase-then-verify landing checks, and culprit-only rollback that spares innocent commits.",
+      "Separate building from judging using deterministic gates, executable doc and portability ratchets, fail-closed fresh-context review calibrated by a sealed backtest corpus, path-scoped landing policies, post-land hooks, and culprit-only rollback.",
   },
   {
     href: "/engine/liveness-and-recovery",
     num: "03",
-    label: "3. Never Getting Stuck",
-    fullTitle: "Never Getting Stuck: Watchdogs, Recovery & Liveness",
+    label: "3. Liveness & Self-Stewardship",
+    fullTitle: "Never Getting Stuck: Watchdogs, Self-Stewardship & Liveness",
     shortLabel: "3. Liveness",
     summary:
-      "Treat stuckness as a first-class engineering problem with process-group watchdogs, livelock detection, network parking, oscillation guards, and exhaustive finite-state liveness checks.",
+      "Eliminate hangs and manual babysitting with process-group watchdogs, clean-exit backstops, cross-task flake attribution, bounded pre-escalation triage, rolling budgets, and exhaustive finite-state scheduler liveness checks.",
   },
   {
     href: "/engine/ambition-and-steering",
     num: "04",
-    label: "4. Ambition & Steering",
-    fullTitle: "Ambition, Self-Improvement & Human Steering",
+    label: "4. Ambition & Discovery",
+    fullTitle: "Ambition, Discovery & Human Steering",
     shortLabel: "4. Ambition",
     summary:
-      "Unify complicated requirements into one pipeline—Intent → Just-in-Time Decomposition → Tiered Admission (auto vs. human-gated) → Verified Execution—paired with non-blocking approval parking, recurring-failure repairs, and metric-gated experiments.",
+      "Keep ambitions zoomed out on outcomes and goals zoomed in on verifiable steps, unify JIT decomposition with tiered admission, run disposable experiments and blind-judged ambition discovery, and keep human attention strictly bounded.",
   },
   {
     href: "/engine/multiplayer-coordination",
     num: "05",
-    label: "5. Multiplayer & Sync",
-    fullTitle: "Multiplayer & Multi-Machine Coordination",
+    label: "5. Multiplayer & Multi-Repo",
+    fullTitle: "Multiplayer, Multi-Repo & Distributed Coordination",
     shortLabel: "5. Multiplayer",
     summary:
-      "Share an engine across teammates and machines with pluggable admission transports, bidirectional 3-way remote sync, atomic remote Git ref leases, and landing-time trailer deduplication.",
+      "Coordinate across teammates, machines, and sibling repositories using pluggable intake transports, atomic compare-and-swap leases with transient-failure resilience, portable read-only references, and consumer-driven integration gates.",
+  },
+  {
+    href: "/engine/fleet-and-proof",
+    num: "06",
+    label: "6. Fleet Ops & Proof",
+    fullTitle: "Fleet Operations, Observability & Proof",
+    shortLabel: "6. Fleet & Proof",
+    summary:
+      "Operate multiple projects safely with non-blocking observability, read-only telemetry and development-story reporting, fail-closed fleet self-upgrade interlocks, and the adversarial proof suite that separates working engines from prototypes.",
   },
 ] as const;
 
@@ -205,6 +214,13 @@ export function EngineLayout({
                     class="transition-colors hover:text-blueprint-500 dark:hover:text-blueprint-400"
                   >
                     llms.txt
+                  </a>
+                  <a
+                    href="/engine/llms-full.txt"
+                    onClick={(event) => event.stopPropagation()}
+                    class="transition-colors hover:text-blueprint-500 dark:hover:text-blueprint-400"
+                  >
+                    llms-full.txt
                   </a>
                   <a
                     href="https://github.com/jonmagic/thisistheway.to"

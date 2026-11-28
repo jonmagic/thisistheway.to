@@ -11,6 +11,7 @@ import { VerificationAndLandingPage } from "@/pages/engine/verification-and-land
 import { LivenessAndRecoveryPage } from "@/pages/engine/liveness-and-recovery";
 import { AmbitionAndSteeringPage } from "@/pages/engine/ambition-and-steering";
 import { MultiplayerCoordinationPage } from "@/pages/engine/multiplayer-coordination";
+import { FleetAndProofPage } from "@/pages/engine/fleet-and-proof";
 import { GuideRedirect } from "@/pages/GuideRedirect";
 
 export function App() {
@@ -28,6 +29,7 @@ export function App() {
         <Route path="/engine/liveness-and-recovery" component={LivenessAndRecoveryPage} />
         <Route path="/engine/ambition-and-steering" component={AmbitionAndSteeringPage} />
         <Route path="/engine/multiplayer-coordination" component={MultiplayerCoordinationPage} />
+        <Route path="/engine/fleet-and-proof" component={FleetAndProofPage} />
         <Route path="/eng-loops" component={GuideRedirect} />
         <Route path="/eng-loops/start" component={GuideRedirect} />
         <Route path="/eng-loops/recovery" component={GuideRedirect} />

@@ -68,7 +68,7 @@ const ROUTE_META: Record<string, PageMeta> = {
     title: "Build a Continuous Software Engine | ThisIsTheWay.to",
     ogTitle: "How to Build Your Own Continuous Software Engine",
     description:
-      "Stop trying to make an AI finish a giant task in one prompt. Wrap fresh coding agent sessions inside deterministic state, independent verification, liveness recovery, and Git-native coordination.",
+      "Wrap fresh coding agent sessions inside a boring deterministic core with explicit seams for state, verification, self-stewardship, ambition discovery, multiplayer sync, and adversarial proof.",
     image: "/og/engine.png",
     imageAlt:
       "How to Build Your Own Continuous Software Engine — 01 Contract, 02 Isolate, 03 Verify, 04 Land",
@@ -76,54 +76,64 @@ const ROUTE_META: Record<string, PageMeta> = {
     canonicalPath: "/engine",
   },
   "/engine/state-and-contracts": {
-    title: "1. State & Contracts Outside the Context Window | ThisIsTheWay.to",
-    ogTitle: "1. State & Contracts Outside the Context Window",
+    title: "1. State, Contracts & Storage Seams | ThisIsTheWay.to",
+    ogTitle: "1. State, Contracts & Storage Seams",
     description:
-      "Replace ephemeral chat history with content-hashed Markdown goal contracts, disposable Git worktrees, commit trailers, raw evidence logs, and monotonic fencing tokens.",
+      "Separate durable intent, landing provenance, reconstructible ledgers, and isolated workspaces behind explicit seams, with Git and local files as a suggested zero-infrastructure default.",
     image: "/og/engine-state.png",
-    imageAlt: "Chapter 01: State & Contracts Outside the Context Window",
+    imageAlt: "Chapter 01: State, Contracts & Storage Seams",
     type: "article",
     canonicalPath: "/engine/state-and-contracts",
   },
   "/engine/verification-and-landing": {
-    title: "2. Independent Verification & Transactional Landing | ThisIsTheWay.to",
-    ogTitle: "2. Independent Verification & Transactional Landing",
+    title: "2. Independent Verification, Guardrails & Transactional Landing | ThisIsTheWay.to",
+    ogTitle: "2. Independent Verification, Guardrails & Transactional Landing",
     description:
-      "Separate building from judging using deterministic gates, fresh-context independent review, rebase-then-verify checks, and automatic culprit-only rollback.",
+      "Separate building from judging with deterministic gates, doc and portability ratchets, fail-closed backtested review, path-scoped landing modes, post-land hooks, and culprit-only rollback.",
     image: "/og/engine-verify.png",
-    imageAlt: "Chapter 02: Independent Verification & Transactional Landing",
+    imageAlt: "Chapter 02: Independent Verification, Guardrails & Transactional Landing",
     type: "article",
     canonicalPath: "/engine/verification-and-landing",
   },
   "/engine/liveness-and-recovery": {
-    title: "3. Never Getting Stuck: Watchdogs, Recovery & Liveness | ThisIsTheWay.to",
-    ogTitle: "3. Never Getting Stuck: Watchdogs, Recovery & Liveness",
+    title: "3. Never Getting Stuck: Watchdogs, Self-Stewardship & Liveness | ThisIsTheWay.to",
+    ogTitle: "3. Never Getting Stuck: Watchdogs, Self-Stewardship & Liveness",
     description:
-      "Treat stuckness as a first-class engineering problem with process-group watchdogs, livelock detection, network parking, oscillation guards, and exhaustive finite-state liveness.",
+      "Eliminate hangs and babysitting with process-group watchdogs, clean-exit backstops, cross-task flake attribution, bounded pre-escalation triage, rolling budgets, and finite-state liveness proofs.",
     image: "/og/engine-liveness.png",
-    imageAlt: "Chapter 03: Never Getting Stuck: Watchdogs, Recovery & Liveness",
+    imageAlt: "Chapter 03: Never Getting Stuck: Watchdogs, Self-Stewardship & Liveness",
     type: "article",
     canonicalPath: "/engine/liveness-and-recovery",
   },
   "/engine/ambition-and-steering": {
-    title: "4. Ambition, Self-Improvement & Human Steering | ThisIsTheWay.to",
-    ogTitle: "4. Ambition, Self-Improvement & Human Steering",
+    title: "4. Ambition, Discovery & Human Steering | ThisIsTheWay.to",
+    ogTitle: "4. Ambition, Discovery & Human Steering",
     description:
-      "Unify Intent, Just-in-Time Decomposition, Tiered Admission (auto vs. human-gated), non-blocking approval parking, recurring-failure repairs, and metric-gated experiments.",
+      "Keep ambitions zoomed out on outcomes, decompose just-in-time through tiered admission, run disposable experiments and blind-judged ambition discovery, and keep human triage strictly bounded.",
     image: "/og/engine-ambition.png",
-    imageAlt: "Chapter 04: Ambition, Self-Improvement & Human Steering",
+    imageAlt: "Chapter 04: Ambition, Discovery & Human Steering",
     type: "article",
     canonicalPath: "/engine/ambition-and-steering",
   },
   "/engine/multiplayer-coordination": {
-    title: "5. Multiplayer & Multi-Machine Coordination | ThisIsTheWay.to",
-    ogTitle: "5. Multiplayer & Multi-Machine Coordination",
+    title: "5. Multiplayer, Multi-Repo & Distributed Coordination | ThisIsTheWay.to",
+    ogTitle: "5. Multiplayer, Multi-Repo & Distributed Coordination",
     description:
-      "Share a continuous software engine across teammates and laptops with pluggable admission transports, bidirectional 3-way sync, atomic remote Git ref leases, and landing-time trailer deduplication.",
+      "Coordinate teammates, machines, and sibling repositories using pluggable intake transports, atomic compare-and-swap leases with transient-failure resilience, and portable sibling references.",
     image: "/og/engine-multiplayer.png",
-    imageAlt: "Chapter 05: Multiplayer & Multi-Machine Coordination",
+    imageAlt: "Chapter 05: Multiplayer, Multi-Repo & Distributed Coordination",
     type: "article",
     canonicalPath: "/engine/multiplayer-coordination",
+  },
+  "/engine/fleet-and-proof": {
+    title: "6. Fleet Operations, Observability & Proof | ThisIsTheWay.to",
+    ogTitle: "6. Fleet Operations, Observability & Proof",
+    description:
+      "Operate multiple projects safely with non-blocking observability, read-only telemetry, fail-closed self-upgrade interlocks, and the adversarial proof suite required to trust an autonomous engine.",
+    image: "/og/engine-fleet.png",
+    imageAlt: "Chapter 06: Fleet Operations, Observability & Proof",
+    type: "article",
+    canonicalPath: "/engine/fleet-and-proof",
   },
 };
 
