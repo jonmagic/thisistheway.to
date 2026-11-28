@@ -1,6 +1,6 @@
 # Build a Continuous Software Engine (Complete Architecture & Proof Specification)
 
-> Complete conceptual architecture, explicit seam contracts, operational invariants, and adversarial proof obligations for building an open-source continuous software engine around coding agents.
+> Complete conceptual architecture, explicit interface specifications, operational invariants, and adversarial proof obligations for building an open-source continuous software engine around coding agents.
 
 Source guide: https://thisistheway.to/engine
 Summary index: https://thisistheway.to/engine/llms.txt
@@ -15,10 +15,10 @@ Stop trying to make a coding agent finish a large task in one chat prompt. Wrap 
 ### Six Core Ethos Rules
 
 1. **The deterministic orchestrator owns the loop.** Ordinary software controls state transitions, leases, rolling budgets, timeouts, retries, verification, and landing. Coding agents do bounded creative and analytical work inside that shell.
-2. **Design for failure first, then prove it adversarially.** Expect hung grandchildren, dropped networks, host-load spikes, model oscillation, stale planner replies, and ambiguous remote timeouts. Happy-path unit tests are necessary but insufficient; crash-boundary and fault-injection tests are the proof bar.
-3. **Non-blocking over blocking.** Waiting for human approval, an offline network, a flaky dependency, or a slow telemetry probe must never freeze unrelated ready work or hold a worker slot hostage.
+2. **Design for failure first, then prove it adversarially.** Expect stuck subprocesses, dropped networks, host-load spikes, model oscillation, stale planner replies, and ambiguous remote timeouts. Happy-path unit tests are necessary but insufficient; crash-boundary and fault-injection tests are the proof bar.
+3. **Non-blocking over blocking.** Waiting for human approval, an offline network, a flaky dependency, or a slow telemetry probe must never freeze unrelated ready work or tie up a worker slot.
 4. **Zoomed-out ambition, zoomed-in goals.** Keep ambitions focused on user and business outcomes with explicit stop rules, and keep goals small, concrete, and independently verifiable so changes land cleanly and isolate blame.
-5. **Durable external state behind explicit seams.** Treat every agent context window as disposable RAM. Keep intent, contracts, landing provenance, leases, evidence, and event streams behind narrow seams. Git, Markdown files, SQLite, and local directories are a suggested zero-infrastructure default, while databases, lock services, object stores, containers, or brokers can back any seam that satisfies its contract.
+5. **Durable external state behind explicit interfaces.** Treat every agent context window as disposable RAM. Keep intent, contracts, landing provenance, leases, evidence, and event streams behind narrow interfaces. Git, Markdown files, SQLite, and local directories are a suggested zero-infrastructure default adapter, while databases, lock services, object stores, containers, or brokers can implement any interface that satisfies its invariants.
 6. **Approachable evidence and bounded human attention.** Store raw command output, diffs, review verdicts, and rollback reasons so an engineer can verify ground truth in thirty seconds, and deterministically cap human triage queues so the engine never dumps dozens of stale decisions on a person.
 
 ### Engineering Discipline When Building an Engine
@@ -30,11 +30,11 @@ Stop trying to make a coding agent finish a large task in one chat prompt. Wrap 
 
 ---
 
-## 1. Explicit Seams vs. Suggested Defaults
+## 1. Explicit Interfaces vs. Suggested Default Adapters
 
-Never hard-wire Git CLI commands, one SQLite schema, one model SDK, one ticket host, one event transport, or one process supervisor into the scheduler or core loop. Isolate every external concern behind an explicit seam with a clear invariant so implementations can swap backends cleanly.
+Never hard-wire Git CLI commands, one SQLite schema, one model SDK, one ticket host, one event transport, or one process supervisor into the scheduler or core loop. Isolate every external concern behind an explicit interface with a clear invariant so implementations can swap adapters cleanly.
 
-| Seam | Required Contract / Invariant | Suggested Zero-Infra Default | Valid Interchangeable Alternatives |
+| Interface | Required Invariant | Suggested Zero-Infra Adapter | Valid Interchangeable Alternatives |
 | --- | --- | --- | --- |
 | 1. Goal & Ambition Store | Immutable content-hashed behavioral contracts; zoomed-out ambition kept separate from routine goal edits; candidate discovery hypotheses stored isolated from active main intent | Markdown files in Git + non-branch Git ref for discovery candidates | Postgres, document store, or issue tracker with immutable content hashing |
 | 2. Landing Provenance | Atomic, durable mapping from landed commit to `(goal_id, contract_hash, attempt_id, ambition_id)` surviving full local ledger wipes | Structured `Key: value` Git commit trailers on the target branch | External deployment/release ledger keyed to commit SHAs |
@@ -42,7 +42,7 @@ Never hard-wire Git CLI commands, one SQLite schema, one model SDK, one ticket h
 | 4. Workspace Isolation | Clean per-attempt sandbox initialized at target commit with read-only dependency access; parallel workers cannot collide and human checkouts are never dirtied | Disposable Git worktrees | Ephemeral containers, microVMs, cloud sandboxes, or copy-on-write clones |
 | 5. Evidence & Telemetry Store | Append-only raw artifacts per run (contract snapshot, prompt, tool/event stream, diff, verbatim gate stdout/stderr, review verdict, model/effort metadata) plus bounded read-only queries | Plain run directories + JSONL logs + read-only CLI / stdio MCP tools | Object storage (S3/GCS), structured log pipelines, or analytics warehouse |
 | 6. Execution & Model Routing | Configurable role + content-kind profiles (`code`, `prose`, `review`, `planner`, `judge`) with reasoning effort and ordered cross-provider fallbacks; read-only roles refuse file writes | Coding-agent SDK sessions + deterministic shell command executors | Direct provider API adapters, alternate agent harnesses, or remote workers |
-| 7. Process Supervision & Watchdog | Isolated process tree killed cleanly on exit, timeout, livelock, or orchestrator death (including `SIGKILL`), plus an explicit clean-exit backstop | Detached POSIX process group (`setsid`) + owner-death pipe | OS cgroups, Windows job objects, or container lifecycle termination |
+| 7. Process Supervision & Watchdog | Isolated process tree terminated cleanly on exit, timeout, livelock, or abrupt orchestrator exit (including `SIGKILL`), plus an explicit clean-exit backstop | Detached POSIX process group (`setsid`) + parent-exit pipe | OS cgroups, Windows job objects, or container lifecycle termination |
 | 8. Intake & Approval Transport | Thin adapters translating external requests into standard contracts, presenting capped Needs You actions revalidated against authoritative state, and deduplicating outbound callbacks | CLI + researched proposal/promotion PRs + opt-in local dashboard actions | Jira, Linear, GitHub Issues, Slack commands, RFC folders, or custom web UIs |
 | 9. Distributed Lease & Sync | Atomic compare-and-swap (CAS) multi-machine claim leases with TTL, heartbeat, clock-skew margin, and transient-failure resilience; non-destructive remote sync with fast-forward-only publish | Atomic CAS pushes to dedicated non-branch Git refs + in-memory 3-way merge pull + verified FF push | Redis, etcd, DynamoDB, Consul, or Postgres conditional locks + hosted merge queues |
 | 10. Event Stream & Observability | Monotonic, cursor-resumable domain event stream and fast degraded local status completely decoupled from remote network probes so monitoring never starves workers | Local HTTP dashboard streaming over Server-Sent Events (SSE) + JSONL log | WebSockets, Kafka, NATS, OpenTelemetry exporters, webhooks, or terminal UI (TUI) |
@@ -50,13 +50,13 @@ Never hard-wire Git CLI commands, one SQLite schema, one model SDK, one ticket h
 
 ---
 
-## 2. Chapter 1: State, Contracts & Storage Seams
+## 2. Chapter 1: State, Contracts & Storage Interfaces
 
 ### Three State Planes
 
-1. **Durable Intent & Provenance Seam (Authoritative Truth):** Stores ambitions, goal contracts, constraints, and landing provenance. Survives wiping any machine's local state.
-2. **Local Operational Ledger & Evidence Seam (Reconstructible Working Memory):** Stores active leases, monotonic fencing tokens, retry counters, strategy history, failure signatures, cooldowns, rolling budget windows, parked approvals, and pointers to raw evidence artifacts. On startup after a wipe, reconcile against durable intent and landing provenance so completed contracts are recognized without redoing work.
-3. **Workspace Isolation Seam (Disposable Scratchpad):** Every attempt receives a fresh isolated sandbox and a fresh agent context window; both are discarded cleanly when the attempt finishes or aborts.
+1. **Durable Intent & Provenance Interface (Authoritative Truth):** Stores ambitions, goal contracts, constraints, and landing provenance. Survives wiping any machine's local state.
+2. **Local Operational Ledger & Evidence Interface (Reconstructible Working Memory):** Stores active leases, monotonic fencing tokens, retry counters, strategy history, failure signatures, cooldowns, rolling budget windows, parked approvals, and pointers to raw evidence artifacts. On startup after a wipe, reconcile against durable intent and landing provenance so completed contracts are recognized without redoing work.
+3. **Workspace Isolation Interface (Disposable Scratchpad):** Every attempt receives a fresh isolated sandbox and a fresh agent context window; both are discarded cleanly when the attempt finishes or aborts.
 
 ### Ambition vs. Goal Boundary & Content-Hashed Contracts
 
@@ -96,7 +96,7 @@ The orchestrator itself executes every gate command inside the candidate workspa
 - **Strict Isolation:** Spawn a fresh reviewer session with zero builder chat history and file-write permissions refused. Provide only three inputs: (1) the exact content-hashed goal contract, (2) the candidate diff with read-only workspace inspection, and (3) verbatim raw gate evidence.
 - **Fail-Closed Verdict Parsing:** Any reviewer crash, timeout, tool failure, or malformed structured verdict is deterministically treated as a rejection, never an approval.
 - **Bounded Blocking Criteria:** Reviewers block only on contract violations, real defects, safety issues, or missing verification rather than endless stylistic nitpicks, and review rounds are capped before escalating cleanly.
-- **Role & Content-Kind Model Routing Seam:** Configure independent profiles for `code`, `prose`, `review`, `planner`, and blind `judge` (using goal content kind to route prose vs. code), each specifying model, optional reasoning effort, and ordered cross-provider fallbacks. Record the exact model and effort used in attempt evidence, and keep routing as operational config rather than hardcoding vendor IDs in core code.
+- **Role & Content-Kind Model Routing Interface:** Configure independent profiles for `code`, `prose`, `review`, `planner`, and blind `judge` (using goal content kind to route prose vs. code), each specifying model, optional reasoning effort, and ordered cross-provider fallbacks. Record the exact model and effort used in attempt evidence, and keep routing as operational config rather than hardcoding vendor IDs in core code.
 - **Reviewer Backtest Corpus:** Maintain a versioned, sealed corpus of human-labeled real commits (valid changes alongside real defects, contract misses, and weakened tests). Run an automated backtest command inside disposable repositories without exposing human labels to the grader whenever changing reviewer prompts, models, or reasoning effort.
 
 ### Layer 3: Path-Scoped Policy, Transactional Landing & Post-Land Hooks
@@ -108,7 +108,7 @@ The orchestrator itself executes every gate command inside the candidate workspa
   3. Rebase onto live target HEAD; on conflict, abort cleanly and return the conflict to a fresh attempt.
   4. Run the pre-landing health check (including `selfcheck` on the engine's own repository) on the exact rebased commit tree.
   5. Advance the branch pointer atomically via compare-and-swap only on pass, stamping durable landing provenance (`goal_id`, `contract_hash`, `attempt_id`, `ambition_id`) in the same commit and recording the new verified tip atomically.
-- **Crash-Resumable `postLand` Hooks & Artifact Freshness:** Run configured scoped, timeout-bounded post-land commands (for example, rebuilding gitignored `dist/` artifacts when `src/` changed) after landing and resume them after crashes without ever undoing a verified commit if a hook fails. Trigger the same artifact rebuild after diverged remote pull merges, health rollbacks, and verified manual branch updates.
+- **Crash-Resumable `postLand` Hooks & Artifact Freshness:** Run configured scoped, timeout-bounded post-land commands (for example, rebuilding untracked `dist/` artifacts when `src/` changed) after landing and resume them after crashes without ever undoing a verified commit if a hook fails. Trigger the same artifact rebuild after diverged remote pull merges, health rollbacks, and verified manual branch updates.
 
 ### Layer 4: Automatic Culprit-Only Rollback
 
@@ -126,13 +126,13 @@ When the target tip fails health checks (due to a flake, async suite, concurrent
 
 ### Process Supervision & Clean-Exit Discipline
 
-- **Detached Process-Group Watchdog Seam:** Run every subprocess under a detached process group (`setsid` + parent-death pipe, or OS cgroups/containers) that terminates the entire process tree (terminate then kill) on command completion, backstop timeout, or orchestrator death (including `SIGKILL` of the orchestrator or its process group).
+- **Detached Process-Group Watchdog Interface:** Run every subprocess under a detached process group (`setsid` + parent-exit pipe, or OS cgroups/containers) that terminates the entire process group cleanly on command completion, backstop timeout, or abrupt orchestrator exit (including `SIGKILL` of the orchestrator or its process group).
 - **Clean-Exit Backstop:** Enforce a bounded final exit deadline after graceful shutdown so dangling SDK or network handles cannot hold the process alive and block external service-manager restarts.
-- **Host-Load-Resilient Testing:** Avoid fragile millisecond assertions under contention, warm freshly generated test wrappers, and attach guaranteed cleanup hooks so chaos and dashboard tests never leak orphan helpers.
+- **Host-Load-Resilient Testing:** Avoid fragile millisecond assertions under contention, warm freshly generated test wrappers, and attach guaranteed cleanup hooks so chaos and dashboard tests never leak stray helpers.
 
 ### Stuckness Classification & Retry Ladder
 
-- **Hung vs. Livelock:** Distinguish hung silence (no output, no diff) from livelock (active token/tool output with zero file diff across a sustained window) and abort both early.
+- **Stalled vs. Livelock:** Distinguish silent stalls (no output, no diff) from livelock (active token/tool output with zero file diff across a sustained window) and abort both early.
 - **Network / Provider Outage Parking:** Classify connection drops, DNS failures, provider 5xx/rate errors, and machine sleep as infrastructure outages. Park affected goals with backoff without decrementing retry budget.
 - **Retry Ladder:** Rotate strategies across retries (`direct` -> `diagnose` -> `alternative`), passing concise raw evidence forward, narrowing scope, or rotating fallback profiles.
 - **Oscillation & File-Reversal Guard:** Hash candidate diffs and normalized failure signatures across attempts; detect `A -> B -> A` cycles or repeated no-progress requeues and stop thrashing immediately.
@@ -159,7 +159,7 @@ Promote recurring operator interventions into native deterministic engine rules:
 
 ### Unified Steering Pipeline
 
-Route all direction through one pipeline: **Approved Ambition -> Read-Only JIT Decomposition (next 1-2 small vertical steps) -> Tiered Admission (`auto` vs. `human-gated`) -> Verified Execution & Non-Blocking Approval Parking**.
+Route all direction through one pipeline: **Approved Ambition -> Read-Only Just-in-Time Decomposition (next 1-2 small vertical steps) -> Tiered Admission (`auto` vs. `human-gated`) -> Verified Execution & Non-Blocking Approval Parking**.
 
 - **Just-in-Time Decomposition:** When runnable work drains and the tip is healthy, a fresh read-only planner inspects ambition, constraints, README/docs, prior goals, recent landings, bounded friction evidence, and configured read-only reference repos, then proposes at most 1-2 bounded goals (vertical feature step, simplification, doc pass, or split of a stalled goal). Plain deterministic code validates every proposal (fresh kebab-case ID, no overwriting, acyclic dependencies only on earlier or existing goals, valid title/body) and enforces cooldowns and empty-pass limits.
 - **Tiered Admission (Divorced from Transport):**
@@ -178,7 +178,7 @@ Route all direction through one pipeline: **Approved Ambition -> Read-Only JIT D
 When an approved ambition completes or stagnates, run a separate, human-gated discovery loop:
 
 1. **Deterministic Stagnation Detector:** Qualify repositories based on objective stagnation signals under a fleet lock and per-repository daily spike quotas.
-2. **Isolated Candidate Store Seam:** Store candidate hypotheses and append-only discovery decisions off the main branch (suggested default: a dedicated non-branch Git ref; alternative: database table).
+2. **Isolated Candidate Store Interface:** Store candidate hypotheses and append-only discovery decisions off the main branch (suggested default adapter: a dedicated non-branch Git ref; alternative: database table).
 3. **Disposable Ambition Spikes:** Execute time- and evidence-bounded spikes in detached checkouts, saving bounded evidence off-branch. Any edit to sensitive configuration or active ambition invalidates in-flight spikes.
 4. **Blind, Tool-Less Cross-Provider Judge:** Evaluate anonymized spike evidence using a different model provider with zero write/shell tools. Inconclusive verdicts never support promotion.
 5. **Human-Gated Promotion & Honest Outcome Reconciliation:** Promoted candidates open a human-reviewed proposal (e.g., Promotion PR) and never edit active ambition directly. Downstream landings carry ambition attribution in landing provenance; reconciliation tracks linked landings, failures, and rollbacks without fabricating automatic business metrics.
@@ -193,11 +193,11 @@ When an approved ambition completes or stagnates, run a separate, human-gated di
 
 ## 6. Chapter 5: Multiplayer, Multi-Repo & Distributed Coordination
 
-### Pluggable Intake & Approval Transport Seam
+### Pluggable Intake & Approval Transport Interface
 
-Keep admission policy independent of intake surfaces. Any adapter (CLI, researched ticket-to-proposal PR, design doc, issue tracker, chat ops, or authenticated opt-in dashboard actions) writes standard contracts into the Goal & Ambition Store seam and revalidates human actions against authoritative state. Key outbound lifecycle callbacks by run or event marker so retries and peer machines never duplicate updates.
+Keep admission policy independent of intake surfaces. Any adapter (CLI, researched ticket-to-proposal PR, design doc, issue tracker, chat ops, or authenticated opt-in dashboard actions) writes standard contracts into the Goal & Ambition Store interface and revalidates human actions against authoritative state. Key outbound lifecycle callbacks by run or event marker so retries and peer machines never duplicate updates.
 
-### Distributed Lease & Bidirectional Sync Seam
+### Distributed Lease & Bidirectional Sync Interface
 
 - **Non-Destructive Bidirectional Sync:** Never mutate a human's active checkout or force-push shared branches. Suggested Git default: in-memory 3-way merge pull (or dedicated sync worktree) plus verified fast-forward-only pushes that rebase and re-run health checks before pushing.
 - **Atomic Compare-and-Swap (CAS) Leases:** Prevent duplicate work across machines with CAS claims carrying owner ID, contract hash, TTL, periodic heartbeat, and clock-skew margin (`expiry + clock_skew_margin`). Suggested default: atomic CAS pushes to non-branch Git refs; alternatives: Redis, etcd, DynamoDB, or Postgres conditional locks.
@@ -208,23 +208,23 @@ Keep admission policy independent of intake surfaces. Any adapter (CLI, research
 
 - **Read-Only Portable Sibling References:** Reference sibling repos read-only via relative paths or configured environment variables, never through shared mutable worktrees or hardcoded machine-local paths.
 - **Consumer-Driven Integration Gates:** Libraries prove readiness against reciprocal consumer workloads, recovery contracts, and packaged outputs in addition to standalone unit tests.
-- **Declared Artifact Freshness:** Rebuild gitignored package outputs (`dist/`, wheels, generated artifacts) via `postLand` and post-pull/rollback/manual-update hooks so downstream consumers always test current builds.
+- **Declared Artifact Freshness:** Rebuild untracked package outputs (`dist/`, wheels, generated artifacts) via `postLand` and post-pull/rollback/manual-update hooks so downstream consumers always test current builds.
 - **Branch Policy as a Safety Boundary:** Support branch-pinned workflows (hard rule: never push to `main`) for exploratory prototypes alongside normal integration workflows for shared libraries and services.
 
 ---
 
 ## 7. Chapter 6: Fleet Operations, Observability & Adversarial Proof
 
-### Non-Blocking Event Stream & Observability Seam
+### Non-Blocking Event Stream & Observability Interface
 
-- **Cursor-Resumable Domain Events:** Emit a strictly ordered event projection so dashboards, brokers, webhooks, CLI tailers, or TUIs can disconnect and resume without gaps or reordering. Suggested default: local HTTP dashboard streaming over SSE + JSONL event log; alternatives: WebSockets, Kafka/NATS, OpenTelemetry, or TUI.
+- **Cursor-Resumable Domain Events:** Emit a strictly ordered event projection so dashboards, brokers, webhooks, CLI tailers, or TUIs can disconnect and resume without gaps or reordering. Suggested default adapter: local HTTP dashboard streaming over SSE + JSONL event log; alternatives: WebSockets, Kafka/NATS, OpenTelemetry, or TUI.
 - **Never Let Observability Starve Workers:** Separate fast local read-only ledger status from asynchronous, cached remote VCS/network probes, isolate faults per repository, and enforce strict probe timeouts so monitoring can never trigger the latency or false-offline outage it reports.
 - **Opt-In Authenticated Steering:** Monitoring is read-only by default. Steering actions (retry, dismiss eligible untracked escalations, approve/reject parked changes, save config) require explicit opt-in flags, authentication, and revalidation against live authoritative state.
 - **Read-Only Telemetry & Development Story:** Expose read-only CLI/MCP tools returning bounded attempt evidence, friction summaries, and work-category distributions (feature, fix, refactor, docs, harness) so humans and planners spot drift early without granting write permissions.
 
 ### Fleet Supervision & Fail-Closed Upgrade Interlocks
 
-- **External Supervisor Seam:** The engine never restarts itself. An external supervisor (`launchd`, `systemd`, Kubernetes, Nomad, or fleet controller) owns process restarts and service definitions.
+- **External Supervisor Interface:** The engine never restarts itself. An external supervisor (`launchd`, `systemd`, Kubernetes, Nomad, or fleet controller) owns process restarts and service definitions.
 - **Fail-Closed Rollout Protocol:**
   1. Declare every project sharing the runtime executable.
   2. Guard and drain all declared projects; retain upgrade blocks if any engine shutdown is unconfirmed.
@@ -238,7 +238,7 @@ Do not consider an implementation complete until automated fault-injection tests
 
 | Boundary | Adversarial Fault Injection | Required Verified Outcome |
 | --- | --- | --- |
-| 1. Process & Group Death | `SIGKILL` orchestrator and separately its process group while a check command and grandchild hang; simulate dangling SDK handles on shutdown | Zero surviving children or grandchildren; clean-exit backstop terminates orchestrator cleanly |
+| 1. Abrupt Process & Group Exit | `SIGKILL` orchestrator and separately its process group while a check command and its spawned subprocesses are stuck; simulate dangling SDK handles on shutdown | Zero leftover child or nested subprocesses; clean-exit backstop terminates orchestrator cleanly |
 | 2. Crash Failpoints & Wipes | Crash before commit, after commit before ledger update, after promotion, and right after health rollback; delete local ledger and restart | Zero duplicate commits; exact state reconstructed from landing provenance; rolled-back culprit remains queued for retry |
 | 3. Contract Edits & Fencing | Edit behavioral text, edit priority-only metadata, and delete an active goal mid-flight; submit ledger writes and landings with an expired fencing token | Deleted goal aborts and frees slot; behavioral edit supersedes attempt and clears stale feedback; priority edit preserves healthy work; stale token rejected atomically |
 | 4. Fail-Closed Verification | Builder deletes/skips tests or adds hardcoded local paths; reviewer crashes, times out, or outputs malformed JSON | Deterministic gates reject before review; reviewer errors fail closed as rejection; reviewer changes pass sealed backtest corpus |

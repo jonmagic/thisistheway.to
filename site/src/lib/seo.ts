@@ -68,7 +68,7 @@ const ROUTE_META: Record<string, PageMeta> = {
     title: "Build a Continuous Software Engine | ThisIsTheWay.to",
     ogTitle: "How to Build Your Own Continuous Software Engine",
     description:
-      "Wrap fresh coding agent sessions inside a boring deterministic core with explicit seams for state, verification, self-stewardship, ambition discovery, multiplayer sync, and adversarial proof.",
+      "Wrap fresh coding agent sessions inside a boring deterministic core with explicit interfaces and adapters for state, verification, self-stewardship, ambition discovery, multiplayer sync, and adversarial proof.",
     image: "/og/engine.png",
     imageAlt:
       "How to Build Your Own Continuous Software Engine — 01 Contract, 02 Isolate, 03 Verify, 04 Land",
@@ -76,12 +76,12 @@ const ROUTE_META: Record<string, PageMeta> = {
     canonicalPath: "/engine",
   },
   "/engine/state-and-contracts": {
-    title: "1. State, Contracts & Storage Seams | ThisIsTheWay.to",
-    ogTitle: "1. State, Contracts & Storage Seams",
+    title: "1. State, Contracts & Storage Interfaces | ThisIsTheWay.to",
+    ogTitle: "1. State, Contracts & Storage Interfaces",
     description:
-      "Separate durable intent, landing provenance, reconstructible ledgers, and isolated workspaces behind explicit seams, with Git and local files as a suggested zero-infrastructure default.",
+      "Separate durable intent, landing provenance, reconstructible ledgers, and isolated workspaces behind explicit interfaces, with Git and local files as a suggested zero-infrastructure adapter.",
     image: "/og/engine-state.png",
-    imageAlt: "Chapter 01: State, Contracts & Storage Seams",
+    imageAlt: "Chapter 01: State, Contracts & Storage Interfaces",
     type: "article",
     canonicalPath: "/engine/state-and-contracts",
   },

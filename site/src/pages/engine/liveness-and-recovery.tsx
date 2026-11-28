@@ -12,20 +12,20 @@ export function LivenessAndRecoveryPage() {
         <p class="ce-eyebrow">Chapter 03 • Resilience, Self-Stewardship &amp; Liveness</p>
         <h1>Never Getting Stuck: Watchdogs, Self-Stewardship &amp; Liveness</h1>
         <p>
-          Naive agent loops rarely fail with a clean crash; they silently freeze at 2 a.m., leak zombie test runners under host load, or pile up dozens of stale escalations that pull you back into babysitting. Treat process cleanup, native self-stewardship, rolling budgets, and scheduler liveness as core engine primitives.
+          Naive agent loops rarely fail with a clean crash; they silently freeze at 2 a.m., leave stray test runners behind under host load, or pile up dozens of stale escalations that pull you back into babysitting. Treat process cleanup, native self-stewardship, rolling budgets, and scheduler liveness as core engine primitives.
         </p>
       </header>
 
       <Section id="process-watchdogs">
-        <h2>Process Supervision Seam, Orphan Cleanup &amp; Clean Exit</h2>
+        <h2>Process Supervision Interface, Subprocess Cleanup &amp; Clean Exit</h2>
         <p>
-          A coding agent spawns test runners, compilers, headless browsers, and local servers. If an attempt times out or the orchestrator receives <code>SIGKILL</code>, killing only the direct child PID leaves orphaned grandchildren holding file locks, ports, and CPU. In real multi-repo runs, leaked test helpers can multiply into over a hundred stray processes and drive host load sky-high.
+          A coding agent spawns test runners, compilers, headless browsers, and local servers. If an attempt times out or the orchestrator receives <code>SIGKILL</code>, terminating only the direct child PID leaves stray background subprocesses holding file locks, ports, and CPU. In real multi-repo runs, leaked test helpers can multiply into over a hundred stray processes and drive host load sky-high.
         </p>
         <p>
-          Put process lifecycle behind a <strong>Process Watchdog seam</strong>. The suggested local default runs every command inside a detached POSIX process group (<code>setsid</code>) wrapped by a tiny watchdog holding a parent-death pipe from the orchestrator; OS cgroups, Windows job objects, or ephemeral container termination fit the same interface. Enforce three rules:
+          Put process lifecycle behind a <strong>Process Watchdog interface</strong>. The suggested local adapter runs every command inside a detached POSIX process group (<code>setsid</code>) wrapped by a tiny watchdog holding a parent-exit pipe from the orchestrator; OS cgroups, Windows job objects, or ephemeral container termination implement the same interface. Enforce three rules:
         </p>
         <ul>
-          <li><strong>Kill the entire tree on exit, timeout, or owner death.</strong> When the command finishes, its backstop deadline fires, or the pipe closes because the orchestrator died (even via <code>SIGKILL</code>), send terminate-then-kill signals to the entire process group.</li>
+          <li><strong>Stop the entire process group on exit, timeout, or abrupt orchestrator exit.</strong> When the command finishes, its backstop deadline fires, or the pipe closes because the orchestrator exited unexpectedly (even via <code>SIGKILL</code>), send graceful-then-forced termination signals to the entire process group.</li>
           <li><strong>Add an explicit clean-exit backstop.</strong> Dangling SDK sockets or open handles can keep the orchestrator process alive after logging “stopped,” blocking an external service manager from restarting it. After graceful teardown, enforce a short bounded exit deadline.</li>
           <li><strong>Design tests for host load.</strong> Avoid brittle sub-second timing assumptions in chaos and integration tests, warm freshly generated wrapper scripts, and attach cleanup hooks to every spawned helper.</li>
         </ul>
@@ -41,9 +41,9 @@ export function LivenessAndRecoveryPage() {
 
         <div class="ce-grid-2">
           <div class="ce-card">
-            <h3 class="ce-card-title">Livelock vs. Hung Silence</h3>
+            <h3 class="ce-card-title">Livelock vs. Silent Stall</h3>
             <p>
-              Distinguish a hung attempt (zero output and zero file changes) from a livelocked attempt (steady token output or polling with zero file edits over a sustained window). Abort both early instead of paying for circular narration.
+              Distinguish a stalled attempt (zero output and zero file changes) from a livelocked attempt (steady token output or polling with zero file edits over a sustained window). Abort both early instead of paying for circular narration.
             </p>
           </div>
           <div class="ce-card">
@@ -95,7 +95,7 @@ export function LivenessAndRecoveryPage() {
           <div class="ce-card">
             <h3 class="ce-card-title">Safe Supersession &amp; Retirement</h3>
             <p>
-              Without cleanup, human pivots leave dozens of obsolete escalations cluttering your triage queue. Allow the planner to retire strictly eligible superseded escalations (untracked, unlinked goals and their blocked descendants) rather than letting dead tasks pile up forever.
+              Without cleanup, human pivots leave dozens of obsolete escalations cluttering your triage queue. Allow the planner to retire strictly eligible superseded escalations (untracked, unlinked goals and their blocked descendants) rather than letting obsolete tasks pile up forever.
             </p>
           </div>
         </div>
@@ -111,7 +111,7 @@ export function LivenessAndRecoveryPage() {
       <Section id="unified-scheduler-liveness">
         <h2>One Pure Scheduler, Rolling Budgets &amp; Exhaustive Liveness</h2>
         <p>
-          The nastiest hangs hide inside the orchestrator’s own scheduling logic when readiness checks are scattered across dispatchers, approval queues, backoff timers, budgets, and planners. Everyone waits for someone else, and the engine sits silently idle with zero error messages.
+          The nastiest stalls hide inside the orchestrator’s own scheduling logic when readiness checks are scattered across dispatchers, approval queues, backoff timers, budgets, and planners. Everyone waits for someone else, and the engine sits silently idle with zero error messages.
         </p>
         <p>
           Keep scheduling boring, pure, and exhaustively testable:
@@ -137,7 +137,7 @@ export function LivenessAndRecoveryPage() {
       <div class="ce-checkpoint">
         <p class="ce-box-label">Invariants &amp; Adversarial Proof Checklist</p>
         <ul>
-          <li><code>SIGKILL</code> the orchestrator (and separately its entire process group) while a check command and its grandchild hang, and verify zero processes survive.</li>
+          <li><code>SIGKILL</code> the orchestrator (and separately its entire process group) while a check command and its spawned subprocesses are stuck, and verify zero processes survive.</li>
           <li>Simulate a dangling handle during shutdown and prove the clean-exit backstop terminates the orchestrator cleanly so an external supervisor can restart it.</li>
           <li>Disconnect the network mid-run and prove goals park and resume with zero retries burned; feed an <code>A → B → A</code> diff cycle and prove the oscillation guard stops it cleanly.</li>
           <li>Trigger the same check failure across two unrelated tasks and verify one systemic repair is prioritized and both blocked tasks auto-requeue once the repair lands.</li>

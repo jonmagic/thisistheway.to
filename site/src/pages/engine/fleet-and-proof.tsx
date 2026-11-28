@@ -9,21 +9,21 @@ export function FleetAndProofPage() {
         <p class="ce-eyebrow">Chapter 06 • Production Fleet &amp; Adversarial Proof</p>
         <h1>Fleet Operations, Observability &amp; Proof</h1>
         <p>
-          Day-one demos rarely reveal what breaks when one engine runtime operates several repositories around the clock. Keep observability strictly non-blocking behind an explicit event stream seam, make fleet self-upgrades fail closed behind an external supervisor, and judge your engine by an adversarial proof suite rather than happy-path unit tests.
+          Day-one demos rarely reveal what breaks when one engine runtime operates several repositories around the clock. Keep observability strictly non-blocking behind an explicit event stream interface, make fleet self-upgrades fail closed behind an external supervisor, and judge your engine by an adversarial proof suite rather than happy-path unit tests.
         </p>
       </header>
 
-      <Section id="observability-seam">
-        <h2>Non-Blocking Event Stream &amp; Observability Seam</h2>
+      <Section id="observability-interface">
+        <h2>Non-Blocking Event Stream &amp; Observability Interface</h2>
         <p>
-          Running multiple autonomous repositories requires a single place to watch live progress, inspect raw attempt traces, triage capped Needs You decisions, and notice drift (for example, documentation commits crowding out product code). Put live monitoring and telemetry behind an <strong>Event Stream &amp; Observability seam</strong>:
+          Running multiple autonomous repositories requires a single place to watch live progress, inspect raw attempt traces, triage capped Needs You decisions, and notice drift (for example, documentation commits crowding out product code). Put live monitoring and telemetry behind an <strong>Event Stream &amp; Observability interface</strong>:
         </p>
         <ul>
           <li>
             <strong>Monotonic, cursor-resumable event projection.</strong> Emit structured domain events (attempt started, gate failed, review verdict, landed, rolled back, escalated, budget shed, upgrade readiness) with strictly increasing sequence cursors so any consumer can disconnect and resume without losing or reordering events.
           </li>
           <li>
-            <strong>Suggested default vs. alternatives.</strong> A local HTTP dashboard streaming over <strong>Server-Sent Events (SSE)</strong> paired with JSONL logs and read-only CLI/MCP telemetry tools is a zero-infrastructure default. WebSockets, Kafka or NATS topics, OpenTelemetry exporters, webhooks, or a terminal UI can back the exact same seam without changing a line of orchestrator logic.
+            <strong>Suggested default adapter vs. alternatives.</strong> A local HTTP dashboard streaming over <strong>Server-Sent Events (SSE)</strong> paired with JSONL logs and read-only CLI/MCP telemetry tools is a zero-infrastructure adapter. WebSockets, Kafka or NATS topics, OpenTelemetry exporters, webhooks, or a terminal UI can implement the exact same interface without changing a line of orchestrator logic.
           </li>
           <li>
             <strong>Separate opt-in steering controls.</strong> Keep monitoring read-only by default. If your dashboard offers steering actions (retry, dismiss eligible untracked escalations, approve or reject a parked candidate, or save config), put them behind explicit opt-in flags, require authentication, and revalidate every mutation against authoritative state before acting.
@@ -45,14 +45,17 @@ export function FleetAndProofPage() {
         </p>
       </Section>
 
-      <Section id="fleet-upgrade-seam">
+      <Section id="fleet-upgrade-interface">
         <h2>Fleet Supervision &amp; Fail-Closed Upgrade Interlocks</h2>
         <p>
-          When your engine improves itself while managing multiple repositories under one shared binary or checkout, upgrading that runtime live is one of the easiest ways to corrupt active work. Separate concerns behind a <strong>Fleet Supervision &amp; Upgrade seam</strong> (suggested default: an OS service manager like <code>launchd</code> or <code>systemd</code> plus an upgrade CLI; alternatives: Kubernetes, Nomad, or container fleet controllers):
+          When your engine improves itself while managing multiple repositories under one shared binary or checkout, upgrading that runtime live is one of the easiest ways to corrupt active work. Separate concerns behind a <strong>Fleet Supervision &amp; Upgrade interface</strong> (suggested default adapter: an OS service manager like <code>launchd</code> or <code>systemd</code> plus an upgrade CLI; alternatives: Kubernetes, Nomad, or container fleet controllers):
         </p>
-        <p>
-          <strong>Rule zero: the engine never restarts itself.</strong> The external supervisor owns process restarts and service definitions. The engine provides explicit fail-closed signals so rollouts follow a deterministic sequence:
-        </p>
+        <aside class="ce-info-box">
+          <p class="ce-box-label">Rule Zero: The Engine Never Restarts Itself</p>
+          <p>
+            The external supervisor owns process restarts and service definitions. The engine exposes explicit fail-closed signals (<code>drain</code>, <code>selfcheck</code>, live version, verified tip, and landing progress) so rollouts follow a deterministic sequence without risking in-flight work.
+          </p>
+        </aside>
         <ol>
           <li><strong>Declare and drain every project sharing the runtime.</strong> Guard all declared checkouts before switching code, wait for active attempts to drain cleanly, and keep upgrades blocked if any engine’s shutdown cannot be confirmed.</li>
           <li><strong>Install and verify with <code>selfcheck</code>.</strong> Run the candidate runtime’s self-contained smoke proof (landing a real change end-to-end in a throwaway repository) before switching live traffic. If it fails, roll back immediately and verify the restored runtime.</li>
@@ -71,7 +74,7 @@ export function FleetAndProofPage() {
           <div class="ce-card">
             <h3 class="ce-card-title">Minimal Dependencies &amp; Small Modules</h3>
             <p>
-              Lean on your runtime’s built-in standard library (embedded SQLite, test runner, subprocess APIs) and keep modules small and single-purpose. Add a third-party dependency only when local code would be large or security-fragile.
+              Lean on your runtime’s built-in standard library (for example, an embedded database, test runner, and subprocess APIs) and keep modules small and single-purpose. Add a third-party dependency only when local code would be large or security-fragile.
             </p>
           </div>
           <div class="ce-card">
@@ -111,9 +114,9 @@ export function FleetAndProofPage() {
           </thead>
           <tbody>
             <tr>
-              <td><strong>Process &amp; Group Death</strong></td>
-              <td><code>SIGKILL</code> the orchestrator (and separately its process group) while a check and grandchild hang; also test dangling SDK handles on shutdown</td>
-              <td>Zero surviving child or grandchild processes; clean-exit backstop terminates orchestrator cleanly</td>
+              <td><strong>Abrupt Process &amp; Group Exit</strong></td>
+              <td><code>SIGKILL</code> the orchestrator (and separately its process group) while a check and its spawned subprocesses are stuck; also test dangling SDK handles on shutdown</td>
+              <td>Zero leftover child or nested subprocesses; clean-exit backstop terminates orchestrator cleanly</td>
             </tr>
             <tr>
               <td><strong>Crash Failpoints</strong></td>

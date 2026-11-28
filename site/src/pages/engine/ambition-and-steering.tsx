@@ -26,33 +26,25 @@ export function AmbitionAndSteeringPage() {
       </Section>
 
       <Section id="jit-decomposition">
-        <h2>Ambition vs. Goals vs. Disposable Experiments</h2>
+        <h2>Just-in-Time Decomposition</h2>
         <p>
-          Multi-day runs reveal three distinct kinds of intent that break down when blurred together:
+          Large, complicated requirements fail coding agents when handed over as one giant goal, and fail teams when broken upfront into twenty speculative tickets that go stale after the first day of real implementation.
         </p>
-        <ul>
-          <li>
-            <strong>Ambition (zoomed out).</strong> Captures the user or business problem, beneficiaries, end-state success criteria, non-goals, and explicit stop rules. Routine planning reads the ambition and never edits it directly.
-          </li>
-          <li>
-            <strong>Goals (zoomed in).</strong> Concrete, small, verifiable steps generated just-in-time (only the next 1–2 bounded steps) by a read-only decomposer that inspects live code, recent landings, friction telemetry, and read-only sibling references. What Step 1 discovers informs Step 2.
-          </li>
-          <li>
-            <strong>Disposable experiments (hypothesis-driven).</strong> Fast, bounded probes used to test performance claims, compare architectures or stacks, or validate integration fit. Experiments are allowed to fail cheaply and be discarded, while every explored direction and negative measurement is archived durably so future sessions never repeat dead ends.
-          </li>
-        </ul>
+        <p>
+          <strong>Just-in-time decomposition</strong> solves both by approving the broad objective once and expanding it only 1–2 small verifiable steps ahead. When ready goals run low, the orchestrator invokes a <strong>read-only decomposer</strong> (a planner session that cannot edit source code) to inspect the live repository, recent landings, friction telemetry, and read-only sibling references, then propose only the next 1–2 bounded goals.
+        </p>
 
         <div class="ce-grid-2">
           <div class="ce-card">
-            <h3 class="ce-card-title">Representative Workloads Beat Synthetic Proxies</h3>
+            <h3 class="ce-card-title">Step 1 Informs Step 2</h3>
             <p>
-              An isolated microbenchmark can look impressive while hiding memory bloat, recovery bugs, or poor consumer fit. Gate metric-driven promotions on representative end-to-end workloads, correctness, and resource-retention checks rather than chasing isolated proxy numbers.
+              Ship one end-to-end usable step first, land it, and let the decomposer read what Step 1 actually discovered (real interfaces, edge cases, and test results) before proposing Step 2.
             </p>
           </div>
           <div class="ce-card">
             <h3 class="ce-card-title">Simplification, Doc &amp; Split Passes</h3>
             <p>
-              The same read-only decomposer proposes targeted refactors, deletions, and doc updates between feature steps, and splits stalled or overly broad goals using their raw failure evidence rather than retrying the same oversized contract.
+              Between feature steps, the same read-only decomposer proposes targeted refactors, deletions, and doc updates, and splits stalled or overly broad goals using their raw failure evidence instead of retrying the same oversized contract.
             </p>
           </div>
         </div>
@@ -65,10 +57,35 @@ export function AmbitionAndSteeringPage() {
         </div>
       </Section>
 
+      <Section id="ambition-goals-experiments">
+        <h2>Ambition vs. Goals vs. Disposable Experiments</h2>
+        <p>
+          Just-in-time decomposition works cleanly when you keep three distinct kinds of intent separate:
+        </p>
+        <ul>
+          <li>
+            <strong>Ambition (zoomed out).</strong> Captures the user or business problem, beneficiaries, end-state success criteria, non-goals, and explicit stop rules. Routine planning reads the ambition and never edits it directly.
+          </li>
+          <li>
+            <strong>Goals (zoomed in).</strong> Concrete, small, verifiable steps generated just-in-time with clear acceptance checks, dependencies, and explicit non-goals.
+          </li>
+          <li>
+            <strong>Disposable experiments (hypothesis-driven).</strong> Fast, bounded probes used to test performance claims, compare architectures or stacks, or validate integration fit. Experiments are allowed to fail cheaply and be discarded, while every explored direction and negative measurement is archived durably so future sessions never repeat dead ends.
+          </li>
+        </ul>
+
+        <aside class="ce-info-box">
+          <p class="ce-box-label">Representative Workloads Beat Synthetic Proxies</p>
+          <p>
+            An isolated microbenchmark can look impressive while hiding memory bloat, recovery bugs, or poor consumer fit. Gate metric-driven promotions on representative end-to-end workloads, correctness, and resource-retention checks rather than chasing isolated proxy numbers.
+          </p>
+        </aside>
+      </Section>
+
       <Section id="continuous-discovery">
         <h2>Continuous Ambition Discovery</h2>
         <p>
-          Ordinary planning drains an already-approved ambition. Once an ambition is satisfied or progress plateaus, a separate <strong>Continuous Ambition Discovery</strong> loop asks what worth-building direction should come next without letting an agent rewrite your product strategy unchecked.
+          Ordinary planning drains an already-approved ambition. Once an ambition is satisfied or progress plateaus, a separate <strong>Continuous Ambition Discovery</strong> loop asks what direction is worth pursuing next without letting an agent rewrite your product strategy unchecked.
         </p>
 
         <AmbitionDiscoveryDiagram />
@@ -78,16 +95,16 @@ export function AmbitionAndSteeringPage() {
             <strong>Deterministic stagnation trigger.</strong> Qualify a repository for discovery only when deterministic signals show a real plateau or completed roadmap, guarded by a fleet lock and per-repository daily exploration quotas.
           </li>
           <li>
-            <strong>Isolated candidate store seam.</strong> Keep candidate hypotheses and append-only discovery decisions completely off the main working branch. A dedicated non-branch Git ref is the suggested zero-infrastructure default; a database table or document store backs the exact same seam.
+            <strong>Isolated candidate store interface.</strong> Keep candidate hypotheses and append-only discovery decisions completely off the main working branch. A dedicated non-branch Git ref is the suggested zero-infrastructure adapter; a database table or document store implements the exact same interface.
           </li>
           <li>
-            <strong>Disposable spikes in isolated checkouts.</strong> Run small time- and evidence-bounded spikes in detached checkouts to gather concrete proof for a candidate. Any change to sensitive configuration or the active ambition invalidates in-flight spike results immediately.
+            <strong>Disposable spikes in isolated sandboxes.</strong> Run small time- and evidence-bounded spikes in disposable workspaces to gather concrete proof for a candidate. Any change to sensitive configuration or the active ambition invalidates in-flight spike results immediately.
           </li>
           <li>
             <strong>Blind, tool-less cross-provider judge.</strong> Score anonymized spike evidence using a separate model provider with zero write or shell tools. An inconclusive verdict never supports promotion; rejected hypotheses stay recorded with their evidence.
           </li>
           <li>
-            <strong>Human-gated promotion &amp; honest outcome reconciliation.</strong> Winning candidates open a human review proposal (such as a Promotion PR) and never edit active ambition files directly. After promotion, provenance trailers link downstream landings, failures, and rollbacks back to the originating hypothesis without faking automatic business-impact metrics.
+            <strong>Human-gated promotion &amp; honest outcome reconciliation.</strong> Winning candidates open a human review proposal (such as a Promotion PR) and never edit active ambition directly. After promotion, landing provenance records link downstream landings, failures, and rollbacks back to the originating hypothesis without faking automatic business-impact metrics.
           </li>
         </ol>
       </Section>

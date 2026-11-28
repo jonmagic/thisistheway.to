@@ -495,6 +495,35 @@
   margin-bottom: 0 !important;
 }
 
+.ce-info-box {
+  margin: 1.75rem 0;
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--ce-accent-border);
+  border-left: 4px solid var(--ce-accent);
+  border-radius: 0 0.65rem 0.65rem 0;
+  background: var(--ce-accent-soft);
+}
+
+.ce-info-box .ce-box-label {
+  margin: 0 0 0.4rem !important;
+  font-family: var(--font-mono);
+  font-size: 0.75rem !important;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ce-accent) !important;
+}
+
+.ce-info-box p {
+  font-size: 0.96rem !important;
+  line-height: 1.6 !important;
+  margin-bottom: 0.6rem !important;
+}
+
+.ce-info-box > :last-child {
+  margin-bottom: 0 !important;
+}
+
 .ce-checkpoint {
   margin: 2rem 0 1.5rem;
   padding: 1.125rem 1.25rem;

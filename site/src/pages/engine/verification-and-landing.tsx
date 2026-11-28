@@ -76,10 +76,12 @@ export function VerificationAndLandingPage() {
           <strong>Review parsing must fail closed.</strong> If the reviewer crashes, times out, hits a tool error, or emits malformed output instead of a valid structured verdict, treat the result as a rejection and never as an approval. Instruct the reviewer to block only on contract violations, real bugs, safety issues, or missing verification, and cap review rounds so disagreement escalates instead of looping forever.
         </p>
 
-        <h3>Role &amp; Content-Kind Routing Seam</h3>
-        <p>
-          One model rarely fits every task equally well. Put model selection behind an <strong>Execution &amp; Model Routing seam</strong> with configurable operational profiles by role and content kind (such as <code>code</code>, <code>prose</code>, <code>review</code>, <code>planner</code>, and blind <code>judge</code>), each carrying an optional reasoning effort and ordered fallbacks across providers. Record which model and effort ran in attempt evidence, and keep routing in runtime configuration rather than baking vendor names into goal contracts or core code.
-        </p>
+        <aside class="ce-info-box">
+          <p class="ce-box-label">Pluggable Interface: Role &amp; Content-Kind Model Routing</p>
+          <p>
+            One model rarely fits every role equally well. Put model selection across all agent roles behind an <strong>Execution &amp; Model Routing interface</strong> with configurable operational profiles by role and content kind (such as <code>code</code>, <code>prose</code>, <code>review</code>, <code>planner</code>, and blind <code>judge</code>), each carrying an optional reasoning effort and ordered cross-provider fallbacks. Record which model and effort ran in attempt evidence, and keep routing in runtime configuration rather than baking vendor names into goal contracts or core code.
+          </p>
+        </aside>
 
         <h3>Backtest Your Reviewer Like Production Code</h3>
         <p>
@@ -97,7 +99,7 @@ export function VerificationAndLandingPage() {
       <Section id="transactional-landing">
         <h2>Layer 3: Path-Scoped Policy, Transactional Landing &amp; Post-Land Hooks</h2>
         <p>
-          Passing tests on an hour-old base commit does not prove a change is safe to land, and shared repositories rarely want identical autonomy for every directory. Add a <strong>path-scoped policy matrix</strong> that maps file globs to landing and autonomy modes (direct <code>land</code>, change <code>pr</code>, <code>human</code> approval, or <code>off</code>), resolving any multi-file diff to the <strong>strictest</strong> matching rule. Changes routed to a pull request still run clean-candidate health checks before pushing.
+          Passing tests on an hour-old base commit does not prove a change is safe to land, and shared repositories rarely want identical autonomy for every directory. Add a <strong>path-scoped policy matrix</strong> that maps file globs to landing and autonomy modes (direct <code>land</code>, change <code>pr</code>, <code>human</code> approval, or <code>off</code>), resolving any multi-file diff to the <strong>strictest</strong> matching rule. Changes routed to a pull request or review branch still run clean-candidate health checks before publishing.
         </p>
         <p>
           For direct landings, treat promotion as a short critical section protected by a landing lock:
@@ -112,7 +114,7 @@ export function VerificationAndLandingPage() {
 
         <h3>Crash-Resumable Post-Land Hooks &amp; Artifact Freshness</h3>
         <p>
-          Many projects generate gitignored build outputs (such as <code>dist/</code> bundles or compiled packages) consumed by sibling repositories or local tools. Wire a scoped, timeout-bounded <strong><code>postLand</code> hook</strong> (for example, rebuild only when files under <code>src/</code> changed) that runs after landing and resumes cleanly after a crash without ever undoing a verified commit if the hook fails. Trigger that same artifact refresh after diverged remote pull merges, health rollbacks, and verified manual branch updates so downstream consumers never test against stale builds.
+          Many projects generate untracked build outputs (such as <code>dist/</code> bundles or compiled packages) consumed by sibling repositories or local tools. Wire a scoped, timeout-bounded <strong><code>postLand</code> hook</strong> (for example, rebuild only when files under <code>src/</code> changed) that runs after landing and resumes cleanly after a crash without ever undoing a verified commit if the hook fails. Trigger that same artifact refresh after diverged remote pull merges, health rollbacks, and verified manual branch updates so downstream consumers never test against stale builds.
         </p>
       </Section>
 

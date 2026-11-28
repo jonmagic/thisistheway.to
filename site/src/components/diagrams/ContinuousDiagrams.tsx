@@ -84,10 +84,10 @@ function ArrowDefs({ idPrefix }: { idPrefix: string }) {
  */
 export function OverviewArchitectureDiagram() {
   return (
-    <DiagramFrame caption="A deterministic orchestrator owns the loop while keeping storage, workspaces, model execution, intake, event streaming, and fleet upgrades behind explicit seams. Git, local files, and SQLite make a clean zero-infrastructure default, and any backend that satisfies each seam contract can replace them.">
+    <DiagramFrame caption="A deterministic orchestrator owns the loop while keeping storage, workspaces, model execution, intake, event streaming, and fleet upgrades behind explicit interfaces. Git, local files, and SQLite make a clean zero-infrastructure default adapter, and any backend that implements each interface can replace them.">
       <svg
         role="img"
-        aria-label="Architecture diagram of a continuous software engine showing a deterministic orchestrator coordinating contracts, isolated workspaces, independent verification, transactional landing, self-stewardship, ambition discovery, and explicit durable seams."
+        aria-label="Architecture diagram of a continuous software engine showing a deterministic orchestrator coordinating contracts, isolated workspaces, independent verification, transactional landing, self-stewardship, ambition discovery, and explicit pluggable interfaces."
         viewBox="0 0 760 404"
         font-family="var(--font-sans)"
       >
@@ -297,7 +297,7 @@ export function OverviewArchitectureDiagram() {
           marker-end="url(#ov-arrow)"
         />
 
-        {/* Explicit Plug-In Seams Layer */}
+        {/* Explicit Plug-In Interfaces Layer */}
         <rect
           x="16"
           y="296"
@@ -309,13 +309,13 @@ export function OverviewArchitectureDiagram() {
           stroke-width="1.5"
         />
         <text x="34" y="320" font-size="10.5" font-weight="700" fill="var(--ce-ink)" font-family="var(--font-mono)">
-          DURABLE INTENT &amp; COORDINATION SEAMS
+          DURABLE INTENT &amp; SYNC INTERFACES
         </text>
         <text x="34" y="341" font-size="11" fill="var(--ce-body)">
           Goals, ambitions, landing provenance &amp; CAS leases
         </text>
         <text x="34" y="361" font-size="10.5" fill="var(--ce-muted)">
-          Suggested default: Git + Markdown (or DB / Redis)
+          Default adapter: Git + Markdown (or DB / Redis)
         </text>
 
         <rect
@@ -329,13 +329,13 @@ export function OverviewArchitectureDiagram() {
           stroke-width="1.5"
         />
         <text x="408" y="320" font-size="10.5" font-weight="700" fill="var(--ce-ink)" font-family="var(--font-mono)">
-          LEDGER, EVIDENCE &amp; OBSERVABILITY SEAMS
+          LEDGER, EVIDENCE &amp; EVENT INTERFACES
         </text>
         <text x="408" y="341" font-size="11" fill="var(--ce-body)">
           Fenced leases, raw run logs, telemetry &amp; event stream
         </text>
         <text x="408" y="361" font-size="10.5" fill="var(--ce-muted)">
-          Suggested default: SQLite + Disk + SSE (or S3 / Broker)
+          Default adapter: SQLite + Disk + SSE (or S3 / Broker)
         </text>
 
         {/* Bidirectional vertical arrows to Durable Layer */}
@@ -365,20 +365,20 @@ export function OverviewArchitectureDiagram() {
 }
 
 /**
- * Chapter 1 Diagram: Durable state seams vs. ephemeral context windows.
+ * Chapter 1 Diagram: Durable state interfaces vs. ephemeral context windows.
  */
 export function StatePlanesDiagram() {
   return (
-    <DiagramFrame caption="Three distinct seams keep the engine recoverable across crashes and wipes: a durable intent and provenance store holds truth, a reconstructible local ledger arbitrates active leases with monotonic fencing tokens, and every attempt runs in an isolated workspace whose chat window can be discarded safely. Git, SQLite, and Git worktrees are suggested defaults for those seams, not hard requirements.">
+    <DiagramFrame caption="Three distinct interfaces keep the engine recoverable across crashes and wipes: a durable intent and provenance store holds truth, a reconstructible local ledger arbitrates active leases with monotonic fencing tokens, and every attempt runs in an isolated workspace whose chat window can be discarded safely. Git, SQLite, and Git worktrees are suggested default adapters, not hard requirements.">
       <svg
         role="img"
-        aria-label="Diagram comparing the Durable Intent and Provenance Seam, Local Operational Ledger and Evidence Seam, and Isolated Workspace Seam connected by content-hashed contracts, fencing tokens, and commit-time checks."
+        aria-label="Diagram comparing the Durable Intent and Provenance Interface, Local Operational Ledger and Evidence Interface, and Isolated Workspace Interface connected by content-hashed contracts, fencing tokens, and commit-time checks."
         viewBox="0 0 760 364"
         font-family="var(--font-sans)"
       >
         <ArrowDefs idPrefix="st" />
 
-        {/* Column 1: Durable Intent & Provenance Seam */}
+        {/* Column 1: Durable Intent & Provenance Interface */}
         <rect
           x="16"
           y="20"
@@ -399,7 +399,7 @@ export function StatePlanesDiagram() {
         />
         <rect x="16" y="44" width="224" height="12" fill="var(--ce-accent-soft)" />
         <text x="28" y="43" font-size="9.5" font-weight="700" fill="var(--ce-accent)" font-family="var(--font-mono)">
-          1. INTENT SEAM (E.G. GIT)
+          1. INTENT STORE (E.G. GIT)
         </text>
 
         <rect x="30" y="70" width="196" height="52" rx="7" fill="var(--ce-surface)" stroke="var(--ce-border)" />
@@ -414,7 +414,7 @@ export function StatePlanesDiagram() {
         <text x="42" y="218" font-size="12" font-weight="700" fill="var(--ce-ink)">Target History</text>
         <text x="42" y="236" font-size="10.5" fill="var(--ce-body)">Rebuilds any wiped ledger</text>
 
-        {/* Column 2: Local Ledger & Evidence Seam */}
+        {/* Column 2: Local Ledger & Evidence Interface */}
         <rect
           x="268"
           y="20"
@@ -435,7 +435,7 @@ export function StatePlanesDiagram() {
         />
         <rect x="268" y="44" width="224" height="12" fill="var(--ce-purple-soft)" />
         <text x="280" y="43" font-size="9.5" font-weight="700" fill="var(--ce-purple)" font-family="var(--font-mono)">
-          2. LEDGER SEAM (E.G. SQLITE)
+          2. LEDGER STORE (E.G. SQLITE)
         </text>
 
         <rect x="282" y="70" width="196" height="52" rx="7" fill="var(--ce-surface)" stroke="var(--ce-border)" />
@@ -447,10 +447,10 @@ export function StatePlanesDiagram() {
         <text x="294" y="172" font-size="10.5" fill="var(--ce-body)">Strategies, cooldowns, caps</text>
 
         <rect x="282" y="198" width="196" height="52" rx="7" fill="var(--ce-surface)" stroke="var(--ce-border)" />
-        <text x="294" y="218" font-size="12" font-weight="700" fill="var(--ce-ink)">Evidence Seam (e.g. Disk)</text>
+        <text x="294" y="218" font-size="12" font-weight="700" fill="var(--ce-ink)">Evidence Store (e.g. Disk)</text>
         <text x="294" y="236" font-size="10.5" fill="var(--ce-body)">Raw logs, diffs &amp; verdicts</text>
 
-        {/* Column 3: Isolated Workspace Seam */}
+        {/* Column 3: Isolated Workspace Interface */}
         <rect
           x="520"
           y="20"
@@ -558,7 +558,7 @@ export function VerificationFunnelDiagram() {
         <text x="398" y="65" font-size="10" font-weight="700" fill="var(--ce-purple)" font-family="var(--font-mono)">STAGE 3 / FRESH</text>
         <text x="398" y="86" font-size="13" font-weight="700" fill="var(--ce-ink)">Independent Review</text>
         <text x="398" y="106" font-size="11" fill="var(--ce-body)">Sees ONLY: goal contract,</text>
-        <text x="398" y="122" font-size="11" fill="var(--ce-body)">git diff &amp; raw gate logs.</text>
+        <text x="398" y="122" font-size="11" fill="var(--ce-body)">candidate diff &amp; raw gate logs.</text>
         <text x="398" y="140" font-size="10.5" font-weight="600" fill="var(--ce-purple)">Zero builder chat history.</text>
 
         <line x1="562" y1="99" x2="590" y2="99" stroke="var(--ce-success)" stroke-width="2" marker-end="url(#vf-arrow-success)" />
@@ -619,7 +619,7 @@ export function CulpritRollbackDiagram() {
 
         {/* Row 1: Broken Main */}
         <text x="20" y="32" font-size="11" font-weight="700" fill="var(--ce-danger)" font-family="var(--font-mono)">
-          1. MAIN HEALTH CHECK FAILS
+          1. TARGET BRANCH HEALTH CHECK FAILS
         </text>
         <line x1="60" y1="68" x2="660" y2="68" stroke="var(--ce-border-strong)" stroke-width="2.5" />
 
@@ -674,7 +674,7 @@ export function CulpritRollbackDiagram() {
  */
 export function WatchdogRecoveryDiagram() {
   return (
-    <DiagramFrame caption="A watchdog treats every hanging, spinning, or offline attempt differently so the system neither leaks orphan processes nor burns its retry budget on transient outages.">
+    <DiagramFrame caption="A watchdog treats every stalled, spinning, or offline attempt differently so the system neither leaks stray subprocesses nor burns its retry budget on transient outages.">
       <svg
         role="img"
         aria-label="Diagram of process-group watchdog and failure classification routing to livelock abort, network-drop park without burning retries, strategy rotation, and oscillation block."
@@ -690,7 +690,7 @@ export function WatchdogRecoveryDiagram() {
         </text>
         <rect x="30" y="72" width="192" height="58" rx="8" fill="var(--ce-page)" stroke="var(--ce-border-strong)" />
         <text x="42" y="94" font-size="12" font-weight="700" fill="var(--ce-ink)">Watchdog Supervisor</text>
-        <text x="42" y="112" font-size="10.5" fill="var(--ce-body)">Owner-death + wall clock</text>
+        <text x="42" y="112" font-size="10.5" fill="var(--ce-body)">Parent-exit + wall clock</text>
 
         <line x1="126" y1="130" x2="126" y2="154" stroke="var(--ce-accent)" stroke-width="1.8" marker-end="url(#wd-arrow-accent)" />
 
@@ -698,8 +698,8 @@ export function WatchdogRecoveryDiagram() {
         <text x="42" y="178" font-size="12" font-weight="700" fill="var(--ce-ink)">Detached PGID (setsid)</text>
         <text x="42" y="198" font-size="10.5" fill="var(--ce-body)">• Coding agent process</text>
         <text x="42" y="215" font-size="10.5" fill="var(--ce-body)">• Test runners &amp; servers</text>
-        <text x="42" y="232" font-size="10.5" fill="var(--ce-body)">• Grandchild daemons</text>
-        <text x="42" y="250" font-size="10" font-weight="600" fill="var(--ce-danger)">SIGKILL kills entire tree</text>
+        <text x="42" y="232" font-size="10.5" fill="var(--ce-body)">• Nested subprocesses</text>
+        <text x="42" y="250" font-size="10" font-weight="600" fill="var(--ce-danger)">Stops entire process group</text>
 
         {/* Right: 4 Failure Classifications */}
         <rect x="284" y="16" width="460" height="60" rx="9" fill="var(--ce-warn-soft)" stroke="var(--ce-warn-border)" />
@@ -980,22 +980,22 @@ export function AmbitionDiscoveryDiagram() {
 }
 
 /**
- * Chapter 5 Diagram: Multiplayer, Multi-Repo & Distributed Coordination Seams.
+ * Chapter 5 Diagram: Multiplayer, Multi-Repo & Distributed Coordination Interfaces.
  */
 export function MultiplayerSyncDiagram() {
   return (
-    <DiagramFrame caption="Teammates and peer machines coordinate through explicit seams: pluggable intake transports feed the contract store, distributed compare-and-swap leases prevent duplicate work (Git refs are a zero-infra default; Redis, etcd, or Postgres fit the same seam), and landing-time provenance deduplication protects against expired workers.">
+    <DiagramFrame caption="Teammates and peer machines coordinate through explicit interfaces: pluggable intake adapters feed the contract store, distributed compare-and-swap leases prevent duplicate work (Git refs are a zero-infra default adapter; Redis, etcd, or Postgres implement the same interface), and landing-time provenance deduplication protects against expired workers.">
       <svg
         role="img"
-        aria-label="Diagram of multiplayer and multi-machine coordination showing Pluggable Intake Adapters feeding an Admission Boundary into a Shared Coordination and Lease Seam, with two peer machines coordinating via compare-and-swap leases, transient renewal resilience, and provenance deduplication."
+        aria-label="Diagram of multiplayer and multi-machine coordination showing Pluggable Intake Adapters feeding an Admission Boundary into a Shared Coordination and Lease Interface, with two peer machines coordinating via compare-and-swap leases, transient renewal resilience, and provenance deduplication."
         viewBox="0 0 760 368"
         font-family="var(--font-sans)"
       >
         <ArrowDefs idPrefix="mp" />
 
-        {/* Top Row: Pluggable Intake -> Admission Boundary -> Shared Coordination Seam */}
+        {/* Top Row: Pluggable Intake -> Admission Boundary -> Shared Coordination Interface */}
         <rect x="16" y="18" width="184" height="84" rx="10" fill="var(--ce-surface)" stroke="var(--ce-border-strong)" stroke-width="1.4" />
-        <text x="28" y="40" font-size="9.5" font-weight="700" fill="var(--ce-muted)" font-family="var(--font-mono)">INTAKE SEAM</text>
+        <text x="28" y="40" font-size="9.5" font-weight="700" fill="var(--ce-muted)" font-family="var(--font-mono)">INTAKE ADAPTERS</text>
         <text x="28" y="60" font-size="12.5" font-weight="700" fill="var(--ce-ink)">Any Team Surface</text>
         <text x="28" y="78" font-size="10" fill="var(--ce-body)">Tickets, design docs, CLI,</text>
         <text x="28" y="92" font-size="10" fill="var(--ce-body)">chat, or proposal PRs</text>
@@ -1010,9 +1010,9 @@ export function MultiplayerSyncDiagram() {
 
         <line x1="434" y1="60" x2="462" y2="60" stroke="var(--ce-success)" stroke-width="1.8" marker-end="url(#mp-arrow-success)" />
 
-        {/* Shared Coordination & Lease Seam */}
+        {/* Shared Coordination & Lease Interface */}
         <rect x="464" y="18" width="280" height="118" rx="12" fill="var(--ce-accent-soft)" stroke="var(--ce-accent)" stroke-width="1.8" />
-        <text x="480" y="40" font-size="10" font-weight="700" fill="var(--ce-accent)" font-family="var(--font-mono)">SHARED LEASE &amp; SYNC SEAM</text>
+        <text x="480" y="40" font-size="10" font-weight="700" fill="var(--ce-accent)" font-family="var(--font-mono)">LEASE &amp; SYNC INTERFACE</text>
         <text x="480" y="61" font-size="12.5" font-weight="700" fill="var(--ce-ink)">Target Branch + CAS Leases</text>
         <text x="480" y="81" font-size="10.5" fill="var(--ce-body)">• Default: Git ref CAS + 3-way pull</text>
         <text x="480" y="98" font-size="10.5" fill="var(--ce-body)">• Alternatives: Redis, etcd, Postgres</text>
@@ -1035,7 +1035,7 @@ export function MultiplayerSyncDiagram() {
         <text x="428" y="313" font-size="11" fill="var(--ce-body)">• Reclaims only after TTL + skew passes</text>
         <text x="428" y="331" font-size="11" fill="var(--ce-body)">• Provenance check stops double landing</text>
 
-        {/* Sync Arrows between Coordination Seam and Machines */}
+        {/* Sync Arrows between Coordination Interface and Machines */}
         <path
           d="M 550 136 L 550 168 L 182 168 L 182 208"
           fill="none"
@@ -1072,10 +1072,10 @@ export function MultiplayerSyncDiagram() {
  */
 export function FleetProofDiagram() {
   return (
-    <DiagramFrame caption="Production fleets isolate observability from workers and keep process upgrades fail-closed behind an external supervision seam, grounded in an adversarial proof suite that tests crashes, kills, and deadlocks directly.">
+    <DiagramFrame caption="Production fleets isolate observability from workers and keep process upgrades fail-closed behind an external supervision interface, grounded in an adversarial proof suite that tests crashes, abrupt exits, and deadlocks directly.">
       <svg
         role="img"
-        aria-label="Diagram of Fleet Operations and Proof showing Worker Loops emitting to a Non-Blocking Event and Telemetry Seam (e.g. SSE, CLI/MCP, Broker), an External Supervisor running Fail-Closed Drain, Selfcheck, Reload, and Readiness Interlocks, and an Adversarial Proof Suite foundation."
+        aria-label="Diagram of Fleet Operations and Proof showing Worker Loops emitting to a Non-Blocking Event and Telemetry Interface (e.g. SSE, CLI/MCP, Broker), an External Supervisor running Fail-Closed Drain, Selfcheck, Reload, and Readiness Interlocks, and an Adversarial Proof Suite foundation."
         viewBox="0 0 760 360"
         font-family="var(--font-sans)"
       >
@@ -1098,10 +1098,10 @@ export function FleetProofDiagram() {
         <text x="298" y="79" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ce-ink)">Repo C</text>
         <text x="298" y="99" text-anchor="middle" font-size="10" fill="var(--ce-body)">Branch-pinned</text>
 
-        {/* Right Top: Non-Blocking Event & Telemetry Seam */}
+        {/* Right Top: Non-Blocking Event & Telemetry Interface */}
         <rect x="398" y="18" width="346" height="118" rx="12" fill="var(--ce-purple-soft)" stroke="var(--ce-purple-border)" stroke-width="1.6" />
         <text x="414" y="40" font-size="10" font-weight="700" fill="var(--ce-purple)" font-family="var(--font-mono)">
-          EVENT STREAM &amp; OBSERVABILITY SEAM
+          EVENT STREAM &amp; TELEMETRY INTERFACE
         </text>
         <text x="414" y="63" font-size="12.5" font-weight="700" fill="var(--ce-ink)">Cursor-Resumable, Never Blocking</text>
         <text x="414" y="83" font-size="10.5" fill="var(--ce-body)">• Default: local SSE dashboard + read-only CLI/MCP</text>
@@ -1114,7 +1114,7 @@ export function FleetProofDiagram() {
         {/* Middle: External Supervision & Fail-Closed Upgrade Interlock */}
         <rect x="16" y="160" width="728" height="92" rx="12" fill="var(--ce-warn-soft)" stroke="var(--ce-warn-border)" stroke-width="1.5" />
         <text x="32" y="183" font-size="10" font-weight="700" fill="var(--ce-warn)" font-family="var(--font-mono)">
-          FLEET SUPERVISION &amp; UPGRADE SEAM (E.G. LAUNCHD / SYSTEMD / K8S; NEVER SELF-RESTARTING)
+          SUPERVISION &amp; UPGRADE INTERFACE (E.G. LAUNCHD / SYSTEMD / K8S; NEVER SELF-RESTARTING)
         </text>
 
         <rect x="32" y="196" width="154" height="42" rx="7" fill="var(--ce-page)" stroke="var(--ce-border-strong)" />
@@ -1145,7 +1145,7 @@ export function FleetProofDiagram() {
           ADVERSARIAL PROOF SUITE (REQUIRED BEFORE TRUSTING UNATTENDED RUNS)
         </text>
         <text x="32" y="319" font-size="11" fill="var(--ce-body)">
-          SIGKILL process-group death • Crash failpoints at commit/land/rollback • Finite-state scheduler liveness
+          Abrupt process-group exit • Crash failpoints at commit/land/rollback • Finite-state scheduler liveness
         </text>
         <text x="32" y="336" font-size="11" fill="var(--ce-body)">
           Fail-closed review parsing &amp; backtest corpus • Culprit-only rollback • CAS lease races • End-to-end selfcheck

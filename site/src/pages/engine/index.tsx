@@ -12,19 +12,11 @@ export function EngineIndex() {
           Stop trying to make an AI finish a giant task in one great prompt. Build a deterministic engine around coding agents so your repositories make continuous, verified progress while you focus on direction, outcomes, and taste.
         </p>
         <p>
-          For the story behind the repeated attempts and lessons behind this guide, read{" "}
+          For the story of the repeated attempts and lessons that led to this guide, read{" "}
           <a href="https://jonmagic.com/posts/building-a-continuous-software-engine-the-hard-way/">
             Building a Continuous Software Engine the Hard Way
           </a>
-          . Giving this guide to an agent to build your own implementation? Point it at the complete single-file specification at{" "}
-          <a href="/engine/llms-full.txt" onClick={(event) => event.stopPropagation()}>
-            /engine/llms-full.txt
-          </a>{" "}
-          (or the index at{" "}
-          <a href="/engine/llms.txt" onClick={(event) => event.stopPropagation()}>
-            /engine/llms.txt
-          </a>
-          ).
+          .
         </p>
       </header>
 
@@ -56,10 +48,10 @@ export function EngineIndex() {
           Why call it an <strong>engine</strong> instead of a factory? A factory optimizes for stamping out identical copies of the same widget. Software work is the opposite: every bug fix, vertical feature, refactor, and experiment is unique. You want the consistency, speed, and safety of a reliable machine without pretending software development is an assembly line.
         </p>
         <p>
-          The core counterintuitive truth is simple: <strong>making an AI system more autonomous requires making the loop around it less magical and more boring.</strong> Coding agents excel at reading a codebase, implementing a focused change, and diagnosing a failing test. They are unreliable as their own scheduler, lock manager, process supervisor, or sole judge of their own work. Deterministic code owns the loop, budgets, leases, and hard checks, while judging intent belongs to a fresh-context independent reviewer or a human.
+          <strong>Making an AI system more autonomous requires making the loop around it less magical and more boring.</strong> Coding agents excel at reading a codebase, implementing a focused change, and diagnosing a failing test. They are unreliable as their own scheduler, lock manager, process supervisor, or sole judge of their own work. Deterministic code owns the loop, budgets, leases, and hard checks, while judging intent belongs to a fresh-context independent reviewer or a human.
         </p>
         <p>
-          This guide defines the core primitives, architectural seams, and adversarial proof obligations of a continuous software engine without tying you to a single language, model vendor, database, or host. Scan this overview to grasp the whole machine, then work through the six chapters to build each primitive, understand what breaks in multi-day unattended runs, and prove you built it right.
+          This guide defines the core primitives, pluggable interfaces, and adversarial proof obligations of a continuous software engine without tying you to a single language, model vendor, database, or host. Scan this overview to grasp the whole machine, then work through the six chapters to build each primitive, understand what breaks in multi-day unattended runs, and prove you built it right.
         </p>
       </Section>
 
@@ -79,13 +71,13 @@ export function EngineIndex() {
           <li>
             <div>
               <strong>Design for failure first, then prove it adversarially.</strong>
-              Expect hung grandchildren, dropped networks, host-load spikes, model oscillation, and ambiguous remote writes. Happy-path unit tests are not proof; crash-boundary and fault-injection tests are.
+              Expect stuck subprocesses, dropped networks, host-load spikes, model oscillation, and ambiguous remote writes. Happy-path unit tests are not proof; crash-boundary and fault-injection tests are.
             </div>
           </li>
           <li>
             <div>
               <strong>Non-blocking over blocking.</strong>
-              Waiting for human approval, an offline network, a flaky dependency, or a slow telemetry probe must never freeze unrelated ready work or hold a worker slot hostage.
+              Waiting for human approval, an offline network, a flaky dependency, or a slow telemetry probe must never freeze unrelated ready work or tie up a worker slot.
             </div>
           </li>
           <li>
@@ -96,8 +88,8 @@ export function EngineIndex() {
           </li>
           <li>
             <div>
-              <strong>Durable external state behind explicit seams.</strong>
-              Treat every agent context window as disposable RAM. Keep intent, contracts, landing provenance, leases, and telemetry behind narrow seams, with Git, SQLite, and plain files as a zero-infrastructure default and databases or hosted services as drop-in alternatives.
+              <strong>Durable external state behind explicit interfaces.</strong>
+              Treat every agent context window as disposable RAM. Keep intent, contracts, landing provenance, leases, and telemetry behind narrow interfaces. Git, SQLite, and plain files make a zero-infrastructure default adapter, and databases or hosted services can implement any interface.
             </div>
           </li>
           <li>
@@ -112,7 +104,7 @@ export function EngineIndex() {
       <Section id="architecture">
         <h2>How the Engine Runs</h2>
         <p>
-          At altitude, the engine is a boring deterministic core surrounded by pluggable seams. Durable intent and landing provenance survive any local wipe, a reconstructible local ledger arbitrates active leases and rolling budgets, and fresh agent sessions execute inside isolated workspaces. Broad direction flows through just-in-time decomposition, tiered admission, native self-stewardship, and stagnation-gated ambition discovery so bounded work compounds autonomously while high-risk boundaries pause cleanly for human judgment.
+          The engine is a boring deterministic core surrounded by pluggable interfaces and adapters. Durable intent and landing provenance survive any local wipe, a reconstructible local ledger arbitrates active leases and rolling budgets, and fresh agent sessions execute inside isolated workspaces. Broad direction flows through just-in-time decomposition, tiered admission, native self-stewardship, and stagnation-gated ambition discovery so bounded work compounds autonomously while high-risk boundaries pause cleanly for human judgment.
         </p>
 
         <OverviewArchitectureDiagram />
@@ -130,18 +122,18 @@ export function EngineIndex() {
         </details>
       </Section>
 
-      <Section id="seams-map">
-        <h2>Explicit Seams vs. Suggested Defaults</h2>
+      <Section id="interfaces-map">
+        <h2>Explicit Interfaces vs. Suggested Adapters</h2>
         <p>
-          A common mistake when building an engine is hard-wiring Git CLI calls, one SQLite schema, one model SDK, one ticket tracker, or one transport directly into the scheduler. Keep those concerns behind narrow seams. Each seam below defines the invariant your core relies on, a pragmatic low-friction default, and interchangeable alternatives.
+          A common mistake when building an engine is hard-wiring Git CLI calls, one SQLite schema, one model SDK, one ticket tracker, or one transport directly into the scheduler. Keep those concerns behind narrow interfaces so concrete adapters remain swappable. Each row below defines the invariant your core relies on, a pragmatic low-friction default adapter, and interchangeable alternatives.
         </p>
 
         <table>
           <thead>
             <tr>
-              <th>Seam</th>
+              <th>Interface</th>
               <th>Required Invariant</th>
-              <th>Suggested Default</th>
+              <th>Suggested Default Adapter</th>
               <th>Valid Alternatives</th>
             </tr>
           </thead>
@@ -184,8 +176,8 @@ export function EngineIndex() {
             </tr>
             <tr>
               <td><strong>Process Watchdog</strong></td>
-              <td>Isolated process tree killed cleanly on timeout, livelock, or orchestrator death</td>
-              <td>Detached POSIX process group (<code>setsid</code> + owner-death pipe)</td>
+              <td>Isolated process tree terminated cleanly on timeout, livelock, or abrupt orchestrator exit</td>
+              <td>Detached POSIX process group (<code>setsid</code> + parent-exit pipe)</td>
               <td>OS cgroups, job objects, or container lifecycle termination</td>
             </tr>
             <tr>
@@ -219,7 +211,7 @@ export function EngineIndex() {
       <Section id="primitives">
         <h2>The Six Core Primitives</h2>
         <p>
-          Build these six primitives in order. Each chapter explains the mental model, calls out the seams and concrete failure modes learned from multi-day unattended operation, and ends with adversarial verification criteria.
+          Build these six primitives in order. Each chapter explains the mental model, calls out the pluggable interfaces and concrete failure modes learned from multi-day unattended operation, and ends with adversarial verification criteria.
         </p>
 
         <ol class="ce-chapter-cards">
@@ -233,6 +225,21 @@ export function EngineIndex() {
             </li>
           ))}
         </ol>
+
+        <aside class="ce-info-box">
+          <p class="ce-box-label">For Coding Agents</p>
+          <p>
+            Giving this guide to an agent to build your own implementation? Point it at the complete single-file specification at{" "}
+            <a href="/engine/llms-full.txt" onClick={(event) => event.stopPropagation()}>
+              /engine/llms-full.txt
+            </a>{" "}
+            (or the chapter index at{" "}
+            <a href="/engine/llms.txt" onClick={(event) => event.stopPropagation()}>
+              /engine/llms.txt
+            </a>
+            ). It bundles all 11 interface specifications, invariants, suggested default adapters, and the adversarial proof matrix in one plain-text file.
+          </p>
+        </aside>
 
         <p>
           Looking for how to turn individual agent misses into better instructions, tools, and repo-level gates? Pair this guide with <a href="/ai">Build with AI Agents</a>.

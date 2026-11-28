@@ -8,11 +8,11 @@ export const ENGINE_CHAPTERS = [
   {
     href: "/engine/state-and-contracts",
     num: "01",
-    label: "1. State & Seams",
-    fullTitle: "State, Contracts & Storage Seams",
+    label: "1. State & Storage",
+    fullTitle: "State, Contracts & Storage Interfaces",
     shortLabel: "1. State",
     summary:
-      "Replace ephemeral chat history with explicit storage seams for content-hashed contracts, durable landing provenance, reconstructible operational ledgers, and isolated workspaces, using Git and local files as a suggested zero-infrastructure default.",
+      "Replace ephemeral chat history with explicit storage interfaces for content-hashed contracts, durable landing provenance, reconstructible operational ledgers, and isolated workspaces, using Git and local files as a suggested zero-infrastructure adapter.",
   },
   {
     href: "/engine/verification-and-landing",
@@ -39,7 +39,7 @@ export const ENGINE_CHAPTERS = [
     fullTitle: "Ambition, Discovery & Human Steering",
     shortLabel: "4. Ambition",
     summary:
-      "Keep ambitions zoomed out on outcomes and goals zoomed in on verifiable steps, unify JIT decomposition with tiered admission, run disposable experiments and blind-judged ambition discovery, and keep human attention strictly bounded.",
+      "Keep ambitions zoomed out on outcomes and goals zoomed in on verifiable steps, unify just-in-time decomposition with tiered admission, run disposable experiments and blind-judged ambition discovery, and keep human attention strictly bounded.",
   },
   {
     href: "/engine/multiplayer-coordination",
