@@ -116,7 +116,7 @@ export function AmbitionAndSteeringPage() {
           Deciding whether proposed work may run is a policy decision, divorced from the intake transport (Chapter 5). Separate <strong><code>auto</code> admission</strong> (bounded steps under an approved ambition, simplifications, doc passes, and recurring-failure repairs validated deterministically) from <strong>human-gated admission</strong> (new ambiguous requests, ambition promotions, or high-risk boundaries).
         </p>
         <p>
-          When an already-implemented change still deserves human sign-off before touching the target branch, park it as <code>awaiting-approval</code> and <strong>immediately free the worker slot</strong>. Approving triggers transactional rebase-and-land against the exact reviewed contract hash; rejecting records plain-English notes in an ordered trail across rounds so the next attempt fixes the new concern without undoing earlier guidance.
+          Admission decides whether a proposal enters the queue. Contract approval (<code>none|human</code>) decides whether an implemented change needs human sign-off before landing, subject to repository policy. Park it in <code>waiting</code> with reason <code>awaiting-approval</code> and free the slot. Revalidate sign-off against the reviewed candidate and current contract before landing; preserve rejection feedback.
         </p>
 
         <h3>Treat Human Attention as a Bounded Resource</h3>

@@ -80,7 +80,7 @@ export function VerificationAndLandingPage() {
           <li><strong>Raw gate evidence</strong> (which checks ran and their verbatim output, never the builder’s excuses).</li>
         </ol>
         <p>
-          <strong>Review parsing must fail closed.</strong> If the reviewer crashes, times out, hits a tool error, or emits malformed output instead of a valid structured verdict, treat the result as a rejection and never as an approval. Instruct the reviewer to block only on contract violations, real bugs, safety issues, or missing verification, and cap review rounds so disagreement escalates instead of looping forever.
+          <strong>Review parsing must fail closed.</strong> Accept one JSON object, either <code>{'{"accept":true,"reason":"Checks and scope agree"}'}</code> or <code>{'{"accept":false,"reason":"The check misses empty input"}'}</code>. Require exactly those keys, a boolean and a nonblank string. Reject duplicate keys, extra text, conflicting replies or wrong types. Bind the reply to its request and candidate. No valid accept means no promotion. A confirmed provider outage parks uncharged until a bounded retry; a negative or malformed verdict is not an outage. A crash or timeout cannot approve.
         </p>
 
         <aside class="ce-info-box">
@@ -92,7 +92,7 @@ export function VerificationAndLandingPage() {
 
         <h3>Backtest Your Reviewer Like Production Code</h3>
         <p>
-          Have a human pick and label a few changes: a valid change, a defect, a contract miss and weakened verification. Version the labels separately from the contracts, diffs and check evidence sent to the reviewer. Run the backtest in disposable repos and compare missed defects and false rejections separately to a human-approved baseline before changing the prompt, model or effort. The credential-free fixture tests verdict handling, not reviewer quality.
+          Have a human label examples: valid, defective, contract miss and weakened verification. Keep versioned labels out of the prompt. Run the initial reviewer in disposable repos; a human inspects the errors and approves the baseline and limits for missed defects and false rejections separately before unattended use. Repeat the backtest against that baseline when changing the prompt, model or effort. The fixture tests verdict handling, not reviewer quality.
         </p>
 
         <div class="ce-failure-box">
@@ -114,7 +114,7 @@ export function VerificationAndLandingPage() {
         <ol>
           <li>Snapshot the tip and whether it is verified. Run slow commands outside the final promotion lock.</li>
           <li>Rebase if the tip moved, abort cleanly on conflict, and rerun gates and path policy. If the reviewed change itself changed, require a fresh verdict and any required human approval.</li>
-          <li>Run health checks on that exact candidate tree, including <code>selfcheck</code> for the engine itself. Stamp landing provenance in the commit. Under the lock, recheck contract hash, fence and tip, then advance the ref with compare-and-swap. Retry races from a fresh snapshot within a bound.</li>
+          <li>Stamp provenance and make the final candidate commit before health checks. Check it in a clean checkout, including <code>selfcheck</code> for the engine itself, and record the checked SHA. Under the lock, recheck contract hash, policy, fence and tip, then compare-and-swap from the checked base to that exact checked SHA. Do not amend after health. Retry races from a fresh snapshot within a bound.</li>
           <li>Record the verified tip in the ledger. Git and a separate ledger do not share a transaction. Reconcile from the ref and trailers on restart, and recheck health if the verified status is uncertain.</li>
         </ol>
 
@@ -147,10 +147,10 @@ export function VerificationAndLandingPage() {
         <p class="ce-box-label">Invariants &amp; Adversarial Proof Checklist</p>
         <ul>
           <li>A builder that deletes a test, adds a skip marker, writes a hardcoded local path, or violates a doc ratchet is rejected deterministically before review runs.</li>
-          <li>A reviewer that crashes, times out, or returns malformed JSON fails closed as a rejection, and reviewer prompt changes are validated against a sealed backtest corpus.</li>
+          <li>An incomplete or conflicting verdict, negative verdict or confirmed outage never permits promotion. Only the confirmed outage parks uncharged; the backtest must meet the approved missed-defect and false-rejection limits.</li>
           <li>A diff touching both an auto-land path and a human-gated path resolves to the strictest mode (human-gated), never silently landing.</li>
           <li>Injecting a broken engine commit followed by an innocent engine commit after a human commit triggers culprit-only rollback: only the culprit reverts and re-queues, the innocent commit survives, and the human commit is untouched.</li>
-          <li>A crash immediately after a health rollback still preserves the culprit’s retry state instead of leaving it marked done, and post-land artifact hooks re-run cleanly after pull merges, rollbacks, and manual updates.</li>
+          <li>Land, roll back, wipe the ledger and restart: the still-current, eligible removed contract requeues, rather than being marked done from the old trailer. Post-land hooks also rerun after pull merges, rollbacks and verified manual updates.</li>
         </ul>
       </div>
     </EngineLayout>

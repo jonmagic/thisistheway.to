@@ -101,7 +101,7 @@ export function FleetAndProofPage() {
       <Section id="adversarial-proof-matrix">
         <h2>The Adversarial Proof Matrix</h2>
         <p>
-          Before trusting any continuous software engine unattended overnight, prove every failure boundary directly with automated fault-injection tests using real processes, real storage, and real VCS operations:
+          These are requirements, not results from an engine already built from the guide. Use real processes, storage and Git for integration faults and the declared finite model for scheduler enumeration. The first-run fixture is not a substitute.
         </p>
 
         <table>
@@ -120,8 +120,8 @@ export function FleetAndProofPage() {
             </tr>
             <tr>
               <td><strong>Crash Failpoints</strong></td>
-              <td>Crash before commit, after commit before ledger update, after promotion, and immediately after a health rollback; wipe local ledger and restart</td>
-              <td>No duplicate landings; history recovers landed and rolled-back outcomes; revoked attempts cannot resume</td>
+              <td>Crash before commit or after ref advance but before ledger update. Land, roll back, wipe the ledger, and restart</td>
+              <td>No duplicate landings; still-current rolled-back work requeues; live work is skipped, and revoked attempts cannot resume</td>
             </tr>
             <tr>
               <td><strong>Contracts &amp; Fencing</strong></td>
@@ -130,13 +130,13 @@ export function FleetAndProofPage() {
             </tr>
             <tr>
               <td><strong>Fail-Closed Verification</strong></td>
-              <td>Builder weakens tests or writes hardcoded local paths; reviewer crashes, times out, or emits a malformed verdict</td>
-              <td>Deterministic gates reject before review; reviewer failures reject fail-closed; reviewer changes pass sealed backtest corpus</td>
+              <td>Weaken tests; crash or time out the reviewer; return <code>{'{"accept":true}'}</code> without a reason, conflicting verdicts, a valid rejection, or a confirmed review outage</td>
+              <td>Gates catch weakened tests; no promotion without a valid accept; only the confirmed outage parks uncharged; reviewer meets the human-approved missed-defect and false-rejection limits</td>
             </tr>
             <tr>
               <td><strong>Landing &amp; Rollback</strong></td>
               <td>Advance tip concurrently; touch paths with different policies; land a broken engine change then an innocent one after a human commit</td>
-              <td>Strictest policy wins; rebase conflict retries cleanly; rollback charges only the culprit and leaves innocent and human changes intact</td>
+              <td>Strictest policy wins; rebase conflict retries cleanly; promoted SHA equals the checked SHA; rollback charges only removed engine work</td>
             </tr>
             <tr>
               <td><strong>Stuckness &amp; Flakes</strong></td>
@@ -145,8 +145,8 @@ export function FleetAndProofPage() {
             </tr>
             <tr>
               <td><strong>Scheduler Liveness</strong></td>
-              <td>Enumerate every reachable combination of scheduler flags (readiness, leases, approvals, dependencies, health, budgets, connectivity, drain)</td>
-              <td>Zero silent deadlocks; every wait names a wake trigger; stale planner replies are discarded when ambition or tip moves</td>
+              <td>Enumerate every reachable state and successor in the declared finite model; test real missing and cyclic dependencies separately</td>
+              <td>Non-terminal states act or name a wake that changes eligibility; parked tasks cannot hide independent work; stale plans are discarded</td>
             </tr>
             <tr>
               <td><strong>Distributed Leases</strong></td>

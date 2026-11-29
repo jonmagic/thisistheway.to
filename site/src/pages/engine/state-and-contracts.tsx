@@ -39,7 +39,7 @@ export function StateAndContractsPage() {
           </li>
         </ul>
         <p>
-          Hash the goal's behavioral fields: title, body, acceptance criteria, non-goals, content kind, approval, executor and command, and metric command and direction (<code>better</code>: <code>higher</code> or <code>lower</code>). Changes that affect behavior or authorization must invalidate or revalidate in-flight work. Pure queue ordering stays out of the hash; recheck prerequisites and trusted policy before landing.
+          Bind intent and landing authorization to an immutable version. The sample below maps intent to <code>ambitionId</code>, <code>title</code>, <code>body</code>, <code>scope</code>, <code>acceptance</code> and <code>nonGoals</code>; the other fields specify how work is run, checked and approved. Changes that affect behavior or authorization must invalidate or revalidate in-flight work. Pure queue ordering stays out; recheck prerequisites and live trusted policy before landing.
         </p>
 
         <div class="ce-failure-box">
@@ -64,9 +64,11 @@ export function StateAndContractsPage() {
 
       <Section id="contract-example">
         <h2>One Goal, One Attempt, One Landing</h2>
-        <p>One possible goal record is <code>{'{ id: "greet", priority: 1, dependsOn: [], contract: [...] }'}</code>. Its contract array holds the encoding version, ambition ID, title, body, acceptance criteria, non-goals, content kind, approval policy, executor, optional command, and optional metric as a command and direction:</p>
-        <pre><code>{'["engine-contract-v1","bootstrap","Return hello","Make greet return hello.",["./check passes"],["No CLI changes"],"code","auto","agent",null,["./metric","higher"]]'}</code></pre>
-        <p>Hash canonical JSON (RFC 8785) as UTF-8 bytes with SHA-256, with no BOM or trailing newline. This line hashes to <code>729affbbd0a7499507565087c7f9918fc59c93813afbb91a035496875a9e3d25</code>. Below, <code>H</code> is <code>engine-contract-v1:</code> followed by that digest, and <code>B</code> is the recorded base commit. Changing the metric direction changes the digest; reprioritizing alone does not. Peers must use the same encoding or explicitly migrate existing hashes and their proof associations.</p>
+        <p>The sample goal is <code>{'{ id: "greet", priority: 1, dependsOn: [], contract: [...] }'}</code>. Pair the ID with the hash; it is not part of the encoding. This adapter's ordered fields are:</p>
+        <pre><code>[version, ambitionId, title, body, scope, acceptance, nonGoals, contentKind, approval, executor, command, metric]</code></pre>
+        <p><code>version</code> is <code>engine-contract-v1</code>; <code>ambitionId</code>, <code>title</code>, <code>body</code> are strings. <code>scope</code> is an array of allowed repo-relative paths; <code>acceptance</code> and <code>nonGoals</code> are arrays of strings. Content kind is <code>code|prose</code>; approval is <code>none|human</code> at landing, separate from admission; executor is <code>agent|command</code>. <code>command</code> is a nonempty string for the command executor, <code>null</code> otherwise; <code>metric</code> is <code>null</code> or <code>[command, better]</code> with a nonempty command and <code>higher|lower</code> direction. Reject unknown values.</p>
+        <pre><code>{'["engine-contract-v1","bootstrap","Return hello","Make greet return hello.",["greet"],["./check passes"],["No CLI changes"],"code","none","agent",null,["./metric","higher"]]'}</code></pre>
+        <p>Hash canonical JSON (RFC 8785) as UTF-8 bytes with SHA-256, with no BOM or trailing newline. This line hashes to <code>41f2af5384943d176007d44cc3c4700d8b8ddb317d72484d23bfd44f9947eda9</code>. Below, <code>H</code> is <code>engine-contract-v1:</code> followed by that digest, and <code>B</code> is the recorded base commit. Changing the metric direction changes the digest; reprioritizing alone does not. Independent engines can choose another format. Peers sharing persisted state must use compatible encodings or explicitly migrate the hashes and their proof associations.</p>
         <pre><code>{`Attempt: { id: "a1", target: "fixture:engine-demo", goalId: "greet", contractHash: H, baseSha: B, fence: "g1:1", phase: "review", evidenceRef: "runs/a1/" }
 Landing: { goalId: "greet", contractHash: H, attemptId: "a1", ambitionId: "bootstrap" }`}</code></pre>
         <p>Write the landing record into history, for example as Git trailers. Identify completed work by the goal ID and contract hash in the target history, not by goal ID alone.</p>
@@ -91,7 +93,7 @@ Landing: { goalId: "greet", contractHash: H, attemptId: "a1", ambitionId: "boots
           <div class="ce-card">
             <h3 class="ce-card-title">Rebuilding from scratch after a wipe</h3>
             <p>
-              After a ledger wipe, recover landed and reverted contracts from target-branch history. That history cannot recover live leases, approvals, retries or provider spend. Fence out old workers, invalidate unsupported approvals, and recover recorded usage or wait out the budget window before admitting more model work.
+              Fold trusted landing and engine rollback records in target history. A rollback names the exact landing SHA it removed. Requeue a still-current eligible contract with no live landing, even if an old commit carries its trailer. History cannot recover live leases, approvals, retries or spend. Fence out old workers, invalidate unsupported approvals, and recover usage or wait out the budget window before model admission.
             </p>
           </div>
         </div>

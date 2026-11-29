@@ -11,6 +11,7 @@ export function EngineIndex() {
         <p>
           Stop trying to make an AI finish a giant task in one great prompt. Build a deterministic engine around coding agents so your repositories make continuous, verified progress while you focus on direction, outcomes, and taste.
         </p>
+        <p><strong>Start here:</strong> Give an agent <a href="/engine/llms-full.txt">the full guide</a> and say “Build an engine in LANGUAGE for REPO.” Ask it to start with the local fixture and show each milestone's exit proof. The guide specifies what to prove; it is not evidence that an engine already passed.</p>
         <p>
           For the story of the repeated attempts and lessons that led to this guide, read{" "}
           <a href="https://jonmagic.com/posts/building-a-continuous-software-engine-the-hard-way/">
@@ -72,7 +73,7 @@ export function EngineIndex() {
 
       <Section id="first-run">
         <h2>First Run: A Local Fixture</h2>
-        <p>Here is one possible <code>engine.json</code>. Read settings from a trusted source, not a candidate's working tree. In this example <code>./check</code> asserts that <code>greet</code> returns <code>hello</code>, <code>./health</code> also tests an unchanged behavior, and <code>./metric</code> emits 0 before the fix and 1 after.</p>
+        <p>Here is one possible <code>engine.json</code>. Read settings from a trusted source, not a candidate's working tree. Seed and commit four executable files on <code>engine-demo</code>: <code>greet</code> prints <code>bye</code> with no arguments, <code>version</code> with any argument; <code>check</code> fails unless <code>./greet</code> prints <code>hello</code>; <code>health</code> asserts <code>./greet --version</code> prints <code>version</code> and passes on the seed; <code>metric</code> prints 1 if <code>./check</code> succeeds, otherwise 0, and exits zero either way. The builder changes only the no-argument output.</p>
         <pre><code>{`{
   "branch": "engine-demo",
   "checks": ["./check"],
@@ -81,7 +82,7 @@ export function EngineIndex() {
   "limits": { "attemptSeconds": 60, "maxAttempts": 3 },
   "models": { "build": "fixture-builder", "review": "fixture-reviewer" }
 }`}</code></pre>
-        <p>Run <code>engine selfcheck</code> without credentials or network. Use throwaway repos with <a href="/engine/state-and-contracts#contract-example">the greet contract</a> and fixture providers through the real loop. Exit zero only if acceptance advances the ref once, a malformed verdict leaves it unchanged, and replay after deleting the ledger skips landed work without rebuilding it. Example status: <code>greet landed; evidence runs/a1/</code> or <code>greet rejected: malformed verdict; evidence runs/a2/</code>. Authorized readers can inspect the contract, diff, check output and verdict in those runs.</p>
+        <p>Run <code>engine selfcheck</code> without credentials or network. Use throwaway repos with <a href="/engine/state-and-contracts#contract-example">the greet contract</a> and verify <code>check</code> initially fails. Run fixture providers through the real loop. Exit zero only if a valid accept advances the ref once, an incomplete verdict (<code>{'{"accept":true}'}</code>) leaves it unchanged, and replay after deleting the ledger skips landed work without rebuilding it. Example status: <code>greet landed; evidence runs/a1/</code> or <code>greet rejected: malformed verdict; evidence runs/a2/</code>. Authorized readers can inspect those runs. This fixture is not the live tool-use or readiness proof.</p>
       </Section>
 
       <Section id="core-ethos">

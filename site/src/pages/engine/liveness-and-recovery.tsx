@@ -36,16 +36,17 @@ export function LivenessAndRecoveryPage() {
       <Section id="classifying-stuckness">
         <h2>Classifying Stuckness &amp; Climbing the Retry Ladder</h2>
         <p>
-          A ready goal becomes running, then lands, parks, returns to ready or needs a human. Record the outcome and evidence reference. A parked goal releases its slot so other eligible goals can move.
+          A new or reevaluated task is <code>ready</code> if eligible, otherwise <code>waiting</code> with a reason and wake event. Recheck eligibility before claiming; only a lease moves it to <code>running</code>. A finished attempt frees the slot and records its outcome separately. <code>landed</code>, <code>retired</code>, and <code>needs-human</code> end automatic execution of that version. Rollback reopens a still-current landed task, an operator can retry an escalation, and a new authorized contract gets its own state. Deletion cancels work and enters <code>retired</code>. A failure updates only its own task, not independent work.
         </p>
         <table>
-          <thead><tr><th>What happened</th><th>What happens next</th><th>Charge a code retry?</th></tr></thead>
+          <thead><tr><th>Attempt outcome or scheduler event</th><th>Next task state and wake</th><th>Charge a code retry?</th></tr></thead>
           <tbody>
-            <tr><td>Candidate fails on a verified base, stalls, or gets a blocking review finding</td><td>Retry with evidence at a bounded deadline, or ask a human when retries run out</td><td>Yes</td></tr>
-            <tr><td>Confirmed network outage or unverified base</td><td>Park with bounded backoff; wake at the retry or health-check deadline. A broken tip admits only repair work</td><td>No</td></tr>
-            <tr><td>Contract superseded or worker fenced out</td><td>Abort the superseded attempt and schedule the new version if eligible. A fenced worker stops and leaves ownership to the current holder</td><td>No</td></tr>
-            <tr><td>Engine interrupted or approval required</td><td>Reconcile on restart, or park until the matching approval decision. Revalidate before landing</td><td>No</td></tr>
-            <tr><td>Allowance exhausted</td><td>Scheduler waits for window refill or eligible fallback; no new model attempt starts without admission</td><td>No</td></tr>
+            <tr><td>Promotion succeeds</td><td><code>landed</code></td><td>No</td></tr>
+            <tr><td>No change, stall, timeout, bad diff, failing check on a verified base, or negative/invalid review</td><td><code>waiting</code> until bounded retry deadline, then reevaluate; <code>needs-human</code> when retries end</td><td>Yes</td></tr>
+            <tr><td>Confirmed outage (including review) or unverified base</td><td><code>waiting</code> until retry or health recheck; only repair work may run on a known broken tip</td><td>No</td></tr>
+            <tr><td>Superseded, fenced, interrupted</td><td>Abort and reevaluate the new contract; a fenced worker stops without changing the current holder's task; on interruption reevaluate after restart reconciliation</td><td>No</td></tr>
+            <tr><td>Human approval or optional PR delivery required</td><td><code>waiting</code> for a matching decision or confirmed merge. Approval makes the parked candidate eligible for revalidation, not another build; confirmed delivery reconciles to <code>landed</code>; rejection goes to <code>needs-human</code></td><td>No</td></tr>
+            <tr><td>Allowance, prerequisites, pause/drain or worker capacity blocks dispatch</td><td><code>waiting</code> for refill or authorized fallback, dependency change, resume, or slot release; reevaluate eligibility on each event</td><td>No</td></tr>
           </tbody>
         </table>
 
@@ -59,19 +60,19 @@ export function LivenessAndRecoveryPage() {
           <div class="ce-card">
             <h3 class="ce-card-title">Classify Before Parking</h3>
             <p>
-              Do not treat unknown provider errors as outages indefinitely. Keep the error and evidence so the next attempt or operator can distinguish an unavailable provider from a bad response.
+              Unknown provider errors are not presumed outages. An impossible dependency becomes <code>needs-human</code> with the blocker rather than waiting forever.
             </p>
           </div>
           <div class="ce-card">
             <h3 class="ce-card-title">Evidence-Carrying Strategy Rotation</h3>
             <p>
-              Retrying the identical prompt repeats the identical failure. Climb an explicit retry ladder (<code>direct</code> → <code>diagnose</code> → <code>alternative</code>), carrying concise raw failure evidence forward, narrowing scope, or rotating model profile.
+              Start <code>direct</code>. After the first counted failure, retry with <code>diagnose</code> and the evidence. If that retry stalls or repeats a normalized failure, try a smaller <code>alternative</code> within the retry limit. If you escalate, record goal and contract IDs, the reason and each attempt's outcome and evidence. Give the operator a choice: retry with guidance, revise the contract, or retire the goal.
             </p>
           </div>
           <div class="ce-card">
             <h3 class="ce-card-title">Oscillation &amp; File-Reversal Guards</h3>
             <p>
-              Hash candidate diffs and normalized failure signatures across attempts. If Attempt 3 repeats Attempt 1 or flips the same lines back and forth (<code>A → B → A</code>), stop thrashing immediately and escalate.
+              Stop repeated no-progress work or an <code>A → B → A</code> cycle. Compare candidate diffs to inverse patches of live engine landings on touched paths. Reject a detected reversal unless the contract names the landing and a human authorizes it. Health repair records rollback separately.
             </p>
           </div>
         </div>
@@ -128,7 +129,7 @@ export function LivenessAndRecoveryPage() {
         </p>
         <ol>
           <li>
-            <strong>Unify every decision in one pure function.</strong> Snapshot world state (ready goals, active leases, dependency health, parked approvals, network cooldowns, planner eligibility, drain/pause flags, and budget headroom) and pass it to a single pure <code>nextAction(worldState)</code> function.
+            <strong>One deterministic tick.</strong> Reconcile completed work, live contracts, ref history and expired leases. Consume cached probe results and start due probes with deadlines; do not await remote or status I/O on the dispatch path. Snapshot health, dependencies, slots, approvals, cooldowns, budgets and flags. In pure <code>nextAction(snapshot)</code>, handle due health or repair first, dispatch eligible work in stable order, otherwise plan if allowed or wait for a named event. Apply the result outside the function, rechecking ownership.
           </li>
           <li>
             <strong>Reserve allowance before each call.</strong> Record provider, model, role and attempt with reported tokens or cost, turns, and host API calls as available. Workers on the same allowance share an admission counter or have separate allocations. Keep a conservative reservation or use an explicit call cap when usage is unavailable; a call cap is not a token limit. Use a per-session output or spending bound where available.
@@ -138,9 +139,10 @@ export function LivenessAndRecoveryPage() {
             <strong>Guard planning passes against races.</strong> Hold a planner-pass lease so two passes never overlap in one checkout, and snapshot both the ambition hash and landing tip before invoking the planner, discarding the reply cleanly if either moved while the planner was thinking.
           </li>
           <li>
-            <strong>Require every wait state to name its wake trigger, then model-check every state.</strong> Because <code>nextAction</code> is pure over a compact finite set of state flags, enumerate every reachable combination of flags (thousands of states across readiness, leases, approvals, dependencies, health, budgets, connectivity, and drain) in your test suite and assert that zero non-terminal states can fall into a silent dead end.
+            <strong>Exhaust the declared finite model.</strong> Declare task states, wake events, a dependency abstraction such as ready, waiting upstream or impossible, and flags for health, slots, approvals, backoff, budgets, connectivity, planning, pause and drain. Constrain reachability: running owns a slot, deleted tasks cannot dispatch and only repair runs on a broken tip. Enumerate all reachable states and successors. Non-terminal states must act or name a wake that changes eligibility; parked tasks must not hide independent work. Record the scope and test real missing and cyclic dependencies separately. The model cannot guarantee that an external event arrives.
           </li>
         </ol>
+        <p>Use an external supervisor for continuous operation, or make <code>run --once</code> stop admitting by a configured deadline, finish or cancel and clean up its children, persist state and exit. Reconcile before resuming after restart.</p>
 
         <SchedulerLivenessDiagram />
       </Section>
@@ -152,7 +154,7 @@ export function LivenessAndRecoveryPage() {
           <li>Simulate a dangling handle during shutdown and prove the clean-exit backstop terminates the orchestrator cleanly so an external supervisor can restart it.</li>
           <li>Disconnect the network mid-run and prove goals park and resume with zero retries burned; feed an <code>A → B → A</code> diff cycle and prove the oscillation guard stops it cleanly.</li>
           <li>Trigger the same check failure across two unrelated tasks and verify one systemic repair is prioritized and both blocked tasks auto-requeue once the repair lands.</li>
-          <li>Exhaustively model-check every reachable combination of scheduler flags (rolling soft/hard budgets, parked approvals, dependencies, health, connectivity, and drain) and prove zero silent deadlocks exist.</li>
+          <li>Exhaustively check every reachable state and successor in the declared finite model; test real missing and cyclic dependencies separately.</li>
         </ul>
       </div>
     </EngineLayout>
