@@ -61,11 +61,29 @@ export const ENGINE_CHAPTERS = [
   },
 ] as const;
 
-const GUIDE_SECTIONS = [
-  { href: "/engine/build", label: "Build Guide", shortLabel: "Build Guide" },
+const BUILD_GUIDE = { href: "/engine/build", label: "Build Guide" } as const;
+const GUIDE_STEPS = [
+  { href: "/engine", label: "Overview" },
   ...ENGINE_CHAPTERS,
+  BUILD_GUIDE,
 ] as const;
-const GUIDE_STEPS = [{ href: "/engine", label: "Overview" }, ...GUIDE_SECTIONS] as const;
+
+function BuildGuideCallout({ active, className }: { active: boolean; className: string }) {
+  return (
+    <a
+      href={BUILD_GUIDE.href}
+      aria-current={active ? "page" : undefined}
+      class={cn(
+        "block rounded-md border border-blueprint-200 bg-blueprint-50 px-3 py-2 text-blueprint-700 hover:border-blueprint-500 hover:underline dark:border-blueprint-800 dark:bg-blueprint-900/40 dark:text-blueprint-400",
+        active && "border-blueprint-500 dark:border-blueprint-400",
+        className
+      )}
+    >
+      <span class="block font-semibold">Ready to build your engine?</span>
+      <span>Start here →</span>
+    </a>
+  );
+}
 
 interface EngineLayoutProps {
   title: string;
@@ -141,7 +159,7 @@ export function EngineLayout({
               >
                 Overview
               </a>
-              {GUIDE_SECTIONS.map(({ href, shortLabel }) => (
+              {ENGINE_CHAPTERS.map(({ href, shortLabel }) => (
                 <a
                   key={href}
                   href={href}
@@ -156,6 +174,7 @@ export function EngineLayout({
                   {shortLabel}
                 </a>
               ))}
+              <BuildGuideCallout active={path === BUILD_GUIDE.href} className="mt-1 basis-full" />
             </nav>
 
             <article class="prose-container ce-article">{children}</article>
@@ -263,7 +282,7 @@ export function EngineLayout({
                 Overview &amp; Ethos
               </a>
               <ol class="space-y-1.5">
-                {GUIDE_SECTIONS.map(({ href, label }) => (
+                {ENGINE_CHAPTERS.map(({ href, label }) => (
                   <li key={href}>
                     <a
                       href={href}
@@ -280,6 +299,7 @@ export function EngineLayout({
                   </li>
                 ))}
               </ol>
+              <BuildGuideCallout active={path === BUILD_GUIDE.href} className="mt-3" />
             </nav>
           </aside>
         </div>
