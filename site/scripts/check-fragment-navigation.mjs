@@ -89,6 +89,10 @@ test("guide fragments and text links work in the browser", { timeout: 60_000 }, 
     const readiness = "/engine/fleet-and-proof#readiness";
     await call("Page.navigate", { url: origin + readiness });
     await fragment("readiness", "direct readiness link");
+    await evaluate("scrollTo(0, 0)");
+    await until("scrollY === 0", "readiness page at top before reload");
+    await call("Page.reload");
+    await fragment("readiness", "reload with readiness fragment and restored top position");
     await visit("/engine/build/");
     await click(readiness);
     await fragment("readiness", "readiness link clicked from build page");

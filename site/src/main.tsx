@@ -12,6 +12,24 @@ if (typeof window !== "undefined") {
   mediaQuery.addEventListener("change", (e) => {
     document.documentElement.classList.toggle("dark", e.matches);
   });
+
+  const [navigation] = performance.getEntriesByType("navigation") as PerformanceNavigationTiming[];
+  if (navigation?.type === "reload" && window.location.hash) {
+    window.addEventListener("pageshow", () => {
+      requestAnimationFrame(() => {
+        // A refresh can restore scroll position zero instead of following the fragment.
+        if (window.scrollY !== 0) return;
+        const fragment = window.location.hash.slice(1);
+        let id = fragment;
+        try {
+          id = decodeURIComponent(fragment);
+        } catch (error) {
+          if (!(error instanceof URIError)) throw error;
+        }
+        document.getElementById(id)?.scrollIntoView();
+      });
+    }, { once: true });
+  }
 }
 
 // Export prerender function for build-time static site generation
