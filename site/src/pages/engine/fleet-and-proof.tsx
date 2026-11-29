@@ -86,7 +86,7 @@ export function FleetAndProofPage() {
           <div class="ce-card">
             <h3 class="ce-card-title">Executable Rules Over Giant Prompts</h3>
             <p>
-              Keep agent instruction files short. Whenever a rule can be verified mechanically (module size, doc links, prohibited local paths, skipped tests, lockfile integrity), encode it in a fast linter and delete the prose rule.
+              Keep agent instruction files focused. Whenever a rule can be verified mechanically (module size, doc links, prohibited local paths, skipped tests, lockfile integrity), enforce it in a fast linter rather than relying on prose alone, while keeping brief explanation where it helps humans understand why the rule exists.
             </p>
           </div>
           <div class="ce-card">

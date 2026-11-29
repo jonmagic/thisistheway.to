@@ -69,7 +69,7 @@ export function EngineIndex() {
       <Section id="build-order">
         <h2>Build in This Order</h2>
         <p>
-          Trying to build the planner, multi-repo sync, and fleet supervision on day one hides basic bugs in landing and crash recovery. Keep the requested language and target, store the engine source repo, target branch, authorized providers and limits, and check commands as separate settings, and start in disposable local repositories until you have permission to use a real target, credentials, or remote.
+          Trying to build the planner, multi-repo sync, and fleet supervision on day one hides basic bugs in landing and crash recovery. Keep the requested language, and keep the requested target if one was specified. If no target repository was named, start with the disposable local fixture and the engine’s own repository for self-hosting, and use other targets only with explicit authorization. Store the engine source repo, target branch, authorized providers and limits, and check commands as separate settings, and stay in disposable local repositories until you have permission to use a real target, credentials, or remote.
         </p>
         <ol>
           <li>

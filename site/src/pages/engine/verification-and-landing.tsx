@@ -44,7 +44,7 @@ export function VerificationAndLandingPage() {
       <Section id="deterministic-gates">
         <h2>Layer 1: Deterministic Gates &amp; Executable Guardrails</h2>
         <p>
-          Before spending tokens on a reviewer or asking a human to look at anything, run fast, objective checks owned by the orchestrator rather than volunteered by the builder. A gate passes only when the orchestrator executes the command itself in the candidate workspace and observes exit code zero. Whenever a human instruction repeats across attempts, graduate it into a fast lint rule or gate check and delete the extra prose from your instruction file.
+          Before spending tokens on a reviewer or asking a human to look at anything, run fast, objective checks owned by the orchestrator rather than volunteered by the builder. A gate passes only when the orchestrator executes the command itself in the candidate workspace and observes exit code zero. Whenever a human instruction repeats across attempts, enforce it in a fast lint rule or gate check rather than relying on prose alone in your instruction file.
         </p>
 
         <div class="ce-grid-2">
