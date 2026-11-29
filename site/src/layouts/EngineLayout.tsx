@@ -12,7 +12,7 @@ export const ENGINE_CHAPTERS = [
     fullTitle: "State, Contracts & Storage Interfaces",
     shortLabel: "1. State",
     summary:
-      "Keep versioned goal contracts and landing history durable. Keep operational state separate and confine each attempt to its own workspace.",
+      "Replace ephemeral chat history with explicit storage interfaces for versioned goal contracts, durable landing provenance, local operational ledgers, and isolated workspaces, using Git and local files as a suggested zero-infrastructure adapter.",
   },
   {
     href: "/engine/verification-and-landing",
@@ -21,7 +21,7 @@ export const ENGINE_CHAPTERS = [
     fullTitle: "Independent Verification, Guardrails & Transactional Landing",
     shortLabel: "2. Verify",
     summary:
-      "Give builders real tools inside a confined workspace. Verify independently, land with compare-and-swap, and repair only the changes that broke the branch.",
+      "Give builders real tools inside confined workspaces, then separate building from judging with deterministic gates, fail-closed fresh-context review calibrated by a backtest corpus, compare-and-swap landing, and culprit-only rollback.",
   },
   {
     href: "/engine/liveness-and-recovery",
@@ -30,7 +30,7 @@ export const ENGINE_CHAPTERS = [
     fullTitle: "Never Getting Stuck: Watchdogs, Self-Stewardship & Liveness",
     shortLabel: "3. Liveness",
     summary:
-      "Stop stuck processes, retry with evidence, keep unrelated goals moving, and make every wait name what wakes it.",
+      "Eliminate hangs and manual babysitting with process-group watchdogs, clean-exit backstops, classified retries, cross-task flake attribution, rolling budgets, and exhaustive finite-state scheduler liveness checks.",
   },
   {
     href: "/engine/ambition-and-steering",

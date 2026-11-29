@@ -1,18 +1,18 @@
 # Build a Continuous Software Engine
 
-> A build sequence, operating contracts, and proof requirements for an engine that keeps a repository moving with coding agents.
+> Complete conceptual architecture, build sequence, explicit interface specifications, operational invariants, and adversarial proof requirements for building a deterministic engine around coding agents so repositories make continuous, verified progress without babysitting.
 
 Source guide: https://thisistheway.to/engine
 Summary index: https://thisistheway.to/engine/llms.txt
 Companion story: https://jonmagic.com/posts/building-a-continuous-software-engine-the-hard-way/
-
-**Start here:** Give an agent this file and say “Build an engine in LANGUAGE for REPO.” Ask it to start with the local fixture and show each milestone's exit proof before moving on. These are implementation requirements, not results from an engine already built from this guide.
 
 ---
 
 ## 0. Purpose, Ethos & Build Discipline
 
 Stop trying to make a coding agent finish a large task in one chat prompt. Wrap fresh, short-lived coding agent sessions inside a boring, deterministic orchestrator that owns durable state, independent verification, process cleanup, native self-stewardship, rolling budgets, ambition discovery, and safe landing.
+
+> **Using this file with an agent:** Give an agent this file and say “Build an engine in LANGUAGE.” (Name a target repository too if you already have one in mind.) Ask it to start with the local fixture and show each milestone's exit proof before moving on. These are implementation requirements, not results from an engine already built from this guide.
 
 ### Six Core Ethos Rules
 
@@ -21,13 +21,13 @@ Stop trying to make a coding agent finish a large task in one chat prompt. Wrap 
 3. **Non-blocking over blocking.** Waiting for human approval, an offline network, a flaky dependency, or a slow telemetry probe must never freeze unrelated ready work or tie up a worker slot.
 4. **Zoomed-out ambition, zoomed-in goals.** Keep ambitions focused on user and business outcomes with explicit stop rules, and keep goals small, concrete, and independently verifiable so changes land cleanly and isolate blame.
 5. **Durable external state behind explicit interfaces.** Treat every agent context window as disposable RAM. Keep intent, contracts, landing provenance, leases, evidence, and event streams behind narrow interfaces. Git, Markdown files, SQLite, and local directories are a suggested zero-infrastructure default adapter, while databases, lock services, object stores, containers, or brokers can implement any interface that satisfies its invariants.
-6. **Approachable evidence and bounded human attention.** Give authorized readers a direct link to the raw evidence; aim to make the source of a decision findable in thirty seconds. Cap the human triage queue.
+6. **Approachable evidence and bounded human attention.** Store raw command logs, diffs, review verdicts, and rollback reasons with a direct link for authorized readers so an engineer can verify ground truth in thirty seconds, and deterministically cap human triage queues so the engine never dumps dozens of stale decisions on a person.
 
 ### Build in this order
 
-If you are building from “build an engine in LANGUAGE for REPO,” keep that language and target. Record the engine source repo, target repo and authorized branch, approved provider and budget limits, and check commands as separate settings. Start in disposable local repositories until you have authority to use a real target, credentials, or remote. Use the project's existing commands; if none can prove the first behavior, add a focused check. You do not need a web UI, a second provider, or a plugin framework to start.
+Trying to build the planner, multi-repo sync, and fleet supervision on day one hides basic bugs in landing and crash recovery. If you are building from a prompt like “Build an engine in LANGUAGE” (with or without a named target repository), keep the requested language and target. Record the engine source repo, target repo and authorized branch, approved provider and budget limits, and check commands as separate settings. Start in disposable local repositories until you have authority to use a real target, credentials, or remote. Use the project's existing commands, and if none can prove the first behavior, add a focused check. You do not need a web UI, a second provider, or a plugin framework to start.
 
-Prefer the standard library and small modules. Turn enforceable rules into checks with useful failure messages instead of asking the builder to remember them.
+Prefer the standard library and small single-responsibility modules, adding a third-party dependency only when local code would be large or security-fragile. Whenever a rule can be enforced mechanically, turn it into a fast check with a useful failure message and delete the prose rule instead of asking the builder to remember it.
 
 1. **Land one contract locally (chapters 1–2).** Build `run`, `status`, and a credential-free `selfcheck` through the same engine path. Use fixture builder and reviewer adapters, real Git and checks, and a throwaway repo. Prove a passing goal lands exactly once, a rejected or malformed verdict never advances the ref, and a crash after ref advance or a ledger wipe does not repeat the landing. Run `selfcheck` as an engine health check; the nested fixture uses fixture health commands, not `selfcheck` again.
 2. **Replace the fixture with real tools (chapters 2–3).** Prove the builder can read, edit and run tests in its attempt workspace. Try to write outside it, change verification policy, or leave a child process running after cancellation; none should escape the boundary. With a fresh independent reviewer, land one small real change to the engine through its normal entry point. This is a self-hosting proof, not handoff.
@@ -133,7 +133,7 @@ An example attempt is `{ id: "a1", target: "fixture:engine-demo", goalId: "greet
 
 ### Separation of Powers
 
-Builders do not grade their own work. Every candidate passes deterministic gates, fresh independent review, path-scoped policy, and health verification on the exact tree that would land.
+Builders accumulate sunk cost and confirmation bias across turns and must never grade their own work. Every candidate passes a strict funnel: deterministic gates, fresh-context independent review, path-scoped policy, and health verification on the exact tree that would land.
 
 ### Give builders tools, not control of the engine
 

@@ -30,9 +30,15 @@ export function VerificationAndLandingPage() {
 
       <Section id="builder-tools">
         <h2>Give Builders Tools, Not Control of the Engine</h2>
-        <p>Start one fresh coding session in the attempt workspace. Pass the contract, scope, repo instructions, check commands and relevant failure evidence. Give the builder search, read, edit and test tools. Ask it to leave changes in the workspace, not return a patch in chat.</p>
-        <p>A worktree alone does not isolate a shell. Use an OS sandbox or isolated worker with only the attempt tree writable, approved read-only inputs, and a restricted environment. Shared refs, Git metadata, engine state, verifier configuration and the evidence store stay controller-owned. Keep credentials out of worker and child commands and keep inference credentials on the adapter side. Disable unneeded tools and restrict network access. Candidate checks need the same boundary: a test can run changed code.</p>
-        <p>The controller receives activity, stops the process tree, checks actual tracked and untracked changes, runs checks and stores the captured output. In throwaway repos, make a builder and a check try to overwrite a sibling file, target ref, ledger, verifier settings and sealed gate evidence; submit equivalent requests through the reviewer's tools. Assert denial and unchanged digests and ref before promotion. Add a harmless marker to raw gate output: an authorized reader can see it, an unrelated repo cannot, and exported status omits it.</p>
+        <p>
+          Give each builder a fresh coding session inside its attempt workspace along with the contract, scope, repo instructions, check commands, and relevant failure evidence. Let it search, read, edit, and run tests directly, and ask it to leave real changes in the workspace instead of pasting a patch in chat.
+        </p>
+        <p>
+          A Git worktree gives you a clean starting tree, not a security boundary for shell commands. Run both the builder and candidate checks inside an OS sandbox or isolated worker where only the attempt tree is writable, approved inputs are read-only, and the environment is restricted (candidate tests need that same boundary because a test can execute changed code). Keep shared refs, Git metadata, engine state, verifier configuration, and the evidence store owned by the controller. Keep credentials out of worker and child commands, keep inference credentials on the adapter side, disable unneeded tools, and restrict network access.
+        </p>
+        <p>
+          The controller streams activity, stops the process tree when the attempt finishes or cancels, inspects actual tracked and untracked changes, runs checks, and saves the captured output. Prove the boundary holds in throwaway repos by having a builder and a check try to overwrite a sibling file, target ref, ledger, verifier settings, and sealed gate evidence, and submitting equivalent requests through the reviewer’s tools; assert every attempt is denied and digests and refs stay unchanged before promotion. Also plant a harmless marker in raw gate output and verify an authorized reader can see it, an unrelated repo cannot, and exported status omits it.
+        </p>
       </Section>
 
       <Section id="deterministic-gates">
@@ -72,7 +78,7 @@ export function VerificationAndLandingPage() {
       <Section id="fresh-context-review">
         <h2>Layer 2: Fail-Closed Fresh-Context Review &amp; Backtesting</h2>
         <p>
-          Spawn a fresh reviewer without builder chat history. Enforce read-only inspection outside the prompt, with no unrestricted shell, or give it a tool-free evidence packet. Provide:
+          Deterministic checks catch syntax errors, type mismatches, and covered regressions, but they cannot judge whether an implementation honors the spirit of a contract or quietly over-engineers a simple module. Spawn a fresh reviewer session with zero builder chat history, and enforce read-only inspection outside the prompt (no unrestricted shell) or hand it a tool-free evidence packet. Give it only three inputs:
         </p>
         <ol>
           <li><strong>The original goal contract</strong> (exact content-hashed specification).</li>
@@ -80,7 +86,7 @@ export function VerificationAndLandingPage() {
           <li><strong>Raw gate evidence</strong> (which checks ran and their verbatim output, never the builder’s excuses).</li>
         </ol>
         <p>
-          <strong>Review parsing must fail closed.</strong> Accept one JSON object, either <code>{'{"accept":true,"reason":"Checks and scope agree"}'}</code> or <code>{'{"accept":false,"reason":"The check misses empty input"}'}</code>. Require exactly those keys, a boolean and a nonblank string. Reject duplicate keys, extra text, conflicting replies or wrong types. Bind request and candidate identity in the controller's envelope, not in the verdict. No valid accept means no promotion. A confirmed provider outage parks uncharged until a bounded retry; a negative or malformed verdict is not an outage.
+          <strong>Review parsing must fail closed.</strong> Accept only a single JSON object, either <code>{'{"accept":true,"reason":"Checks and scope agree"}'}</code> or <code>{'{"accept":false,"reason":"The check misses empty input"}'}</code>, requiring exactly those two keys with a boolean and a nonblank string. Reject duplicate keys, extra text, conflicting replies, or wrong types, and bind request and candidate identity in the controller’s envelope rather than in the verdict. Without a valid accept, nothing promotes. A confirmed provider outage parks uncharged until a bounded retry, while a negative or malformed verdict is never treated as an outage. Instruct the reviewer to block only on contract violations, real bugs, safety issues, or missing verification, and cap review rounds so disagreement escalates instead of looping forever.
         </p>
 
         <aside class="ce-info-box">
@@ -92,7 +98,7 @@ export function VerificationAndLandingPage() {
 
         <h3>Backtest Your Reviewer Like Production Code</h3>
         <p>
-          Have a human label examples: valid, defective, contract miss and weakened verification. Keep versioned labels out of the prompt. Run the initial reviewer in disposable repos; a human inspects the errors and approves the baseline and limits for missed defects and false rejections separately before unattended use. Repeat the backtest against that baseline when changing the prompt, model or effort. The fixture tests verdict handling, not reviewer quality.
+          Do not treat reviewer prompt edits or model swaps as acts of faith. Maintain a versioned corpus of human-labeled examples covering valid changes, real defects, contract misses, and weakened verification, and keep those labels out of the prompt. Run the initial reviewer against the corpus in disposable repos, have a human inspect the errors, and approve both the baseline and separate limits for missed defects and false rejections before turning on unattended runs. Re-run the backtest against that baseline whenever you change the prompt, model, or effort. The local fixture tests verdict parsing, not reviewer quality.
         </p>
 
         <div class="ce-failure-box">
@@ -112,10 +118,10 @@ export function VerificationAndLandingPage() {
           For direct landings, treat promotion as a short critical section protected by a landing lock:
         </p>
         <ol>
-          <li>Snapshot the tip and whether it is verified. Run slow commands outside the final promotion lock.</li>
-          <li>Rebase if the tip moved, abort cleanly on conflict, and rerun gates and path policy. If the reviewed change itself changed, require a fresh verdict and any required human approval.</li>
-          <li>Stamp provenance and make the final candidate commit before health checks. Record the SHA checked in a clean checkout. Under the lock, use the existing contract and fence checks and compare the live tip and trusted policy to those used for verification. If anything changed, do not promote: reverify under current policy, including any required review or approval, or supersede stale work. Otherwise compare-and-swap from the checked base to the checked SHA. Never amend after health. Bound integration retries.</li>
-          <li>Record the verified tip in the ledger. Git and a separate ledger do not share a transaction. Reconcile from the ref and trailers on restart, and recheck health if the verified status is uncertain.</li>
+          <li>Snapshot one consistent view of the target branch tip and whether that tip is already verified, and run slow commands outside the final promotion lock so you do not hold the lock during builds or tests.</li>
+          <li>If the tip moved, rebase onto it and abort cleanly on conflict so a fresh attempt can handle it instead of guessing inside landing. Rerun deterministic gates and path policy on the rebased tree, and require a fresh review verdict plus any required human approval if the reviewed change itself changed.</li>
+          <li>Stamp durable landing provenance and build the final candidate commit <em>before</em> running health checks, recording the exact SHA checked in a clean checkout. Under the promotion lock, recheck the live contract and fence and compare the live tip and trusted policy against what you verified. If anything changed, do not promote; reverify under current policy (including any required review or approval) or supersede stale work. Otherwise advance the ref with compare-and-swap from the checked base to the exact checked SHA. Never amend a commit after health checks pass, and bound integration retries.</li>
+          <li>Record the verified tip in the local ledger. Because Git and a separate ledger do not share a transaction, reconcile from the ref and commit trailers on restart, and recheck health whenever verified status is uncertain.</li>
         </ol>
 
         <h3>Crash-Resumable Post-Land Hooks &amp; Artifact Freshness</h3>
@@ -136,11 +142,11 @@ export function VerificationAndLandingPage() {
         <CulpritRollbackDiagram />
 
         <ol>
-          <li><strong>Only undo engine-owned work.</strong> Inspect landings after the last verified ancestor. Never revert a human commit or a human-owned PR delivery. If ownership is uncertain, open a repair goal instead.</li>
-          <li><strong>Probe newest-first until healthy.</strong> In an isolated sandbox, undo eligible engine changes from newest to oldest until the health check passes. Re-test to narrow down what actually had to be removed.</li>
-          <li><strong>Spare innocent changes.</strong> Restore newer changes one at a time, verifying each. Stamp <code>{'Rollback-Of: <landing-sha>'}</code> once per removed landing on the final forward rollback commit before final health checks. Revalidate the live tip and trusted rollback policy, then compare-and-swap to the exact checked rollback SHA. Never force-rewrite a shared branch.</li>
-          <li><strong>Charge only removed landings.</strong> Charge once per removed landing SHA, including on replay. Attach evidence, requeue still-current work within its retry budget and escalate exhausted work. Record when interacting changes could not be separated.</li>
-          <li><strong>Handle a broken tip without guessing.</strong> If undoing eligible engine changes cannot restore health, do not charge in-flight attempts. Open a repair goal and run only repair work until the tip is healthy.</li>
+          <li><strong>Stop at the human boundary.</strong> Inspect landings after the last verified ancestor and consider only recognized engine-owned work. Never revert a human commit or a human-owned PR delivery, and if ownership is uncertain, open a repair goal instead of expanding the rollback.</li>
+          <li><strong>Probe newest-first until healthy.</strong> In an isolated sandbox, undo eligible engine changes from newest to oldest until the health check passes, then re-test to narrow down what actually had to be removed.</li>
+          <li><strong>Spare innocent changes and land the rollback cleanly.</strong> Restore newer innocent changes one at a time, verifying each. On the final forward rollback commit, stamp <code>{'Rollback-Of: <landing-sha>'}</code> once per removed landing before running final health checks. Revalidate the live tip and trusted rollback policy, then compare-and-swap to the exact checked rollback SHA; never force-rewrite a shared branch.</li>
+          <li><strong>Charge only removed landings.</strong> Charge a regression once per removed landing SHA (including on replay), attach the failing evidence, requeue still-current work within its retry budget, and escalate exhausted work. If two changes interacted and could not be separated, record that instead of guessing.</li>
+          <li><strong>Handle an external broken tip without blame.</strong> If undoing eligible engine changes still cannot restore health, do not burn retry budgets on innocent in-flight attempts. Open a targeted repair goal and run only repair work until the tip is healthy again.</li>
         </ol>
       </Section>
 
@@ -148,10 +154,10 @@ export function VerificationAndLandingPage() {
         <p class="ce-box-label">Invariants &amp; Adversarial Proof Checklist</p>
         <ul>
           <li>A builder that deletes a test, adds a skip marker, writes a hardcoded local path, or violates a doc ratchet is rejected deterministically before review runs.</li>
-          <li>An incomplete or conflicting verdict, negative verdict or confirmed outage never permits promotion. Among reviewer failures only the confirmed outage parks uncharged; the backtest must meet the approved missed-defect and false-rejection limits.</li>
+          <li>An incomplete or conflicting verdict, negative verdict, or confirmed outage never permits promotion. Among reviewer failures only a confirmed outage parks uncharged, and the backtest corpus must meet the human-approved missed-defect and false-rejection limits.</li>
           <li>A diff touching both an auto-land path and a human-gated path resolves to the strictest mode (human-gated), never silently landing.</li>
           <li>Injecting a broken engine commit followed by an innocent engine commit after a human commit triggers culprit-only rollback: only the culprit reverts and re-queues, the innocent commit survives, and the human commit is untouched.</li>
-          <li>Land, roll back, wipe the ledger and restart: the still-current, eligible removed contract requeues, rather than being marked done from the old trailer. Post-land hooks also rerun after pull merges, rollbacks and verified manual updates.</li>
+          <li>Landing a commit, rolling it back, wiping the ledger, and restarting requeues the still-current eligible removed contract instead of marking it done from the old landing trailer, and post-land hooks also rerun after pull merges, rollbacks, and verified manual updates.</li>
         </ul>
       </div>
     </EngineLayout>

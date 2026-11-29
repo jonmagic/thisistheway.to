@@ -67,7 +67,7 @@ export function FleetAndProofPage() {
       <Section id="engineering-discipline">
         <h2>Engineering Discipline for Building Your Own Engine</h2>
         <p>
-          Build the smallest version of each milestone that can pass its proof. These habits keep the proof runnable as the engine grows:
+          Comparing multiple independent implementations built from the same brief makes one pattern unmistakable: passing initial happy-path tests does not separate a trustworthy engine from a brittle one. Build the smallest version of each milestone that can pass its proof, and lean on four habits that keep that proof runnable as the engine grows:
         </p>
 
         <div class="ce-grid-2">
@@ -80,7 +80,7 @@ export function FleetAndProofPage() {
           <div class="ce-card">
             <h3 class="ce-card-title">Real Repository Tools for Builders</h3>
             <p>
-              A tool-less executor can help with a fixture or a tiny edit. The <a href="/engine/verification-and-landing#builder-tools">tool-using builder proof</a> requires reading, editing and running real project checks inside the attempt boundary.
+              Artificial tool-less single-shot patch loops break down on real codebases. A tool-less executor can help with a fixture or a tiny edit, while the <a href="/engine/verification-and-landing#builder-tools">tool-using builder proof</a> requires reading, editing, and running the project’s real linter, typechecker, and tests inside the attempt boundary.
             </p>
           </div>
           <div class="ce-card">
@@ -92,7 +92,7 @@ export function FleetAndProofPage() {
           <div class="ce-card">
             <h3 class="ce-card-title">One-Command End-to-End <code>selfcheck</code></h3>
             <p>
-              Run the same engine path on a throwaway repo with fixture agents and real Git. Prove an accepted change lands once, a rejection leaves the ref unchanged, and replay works after a ledger wipe. Put <code>selfcheck</code> in the engine's own health checks, but use fixture health commands inside <code>selfcheck</code> to avoid recursion.
+              Build a fast <code>selfcheck</code> command that runs the real engine path on a throwaway repository with fixture agents and real Git, proving an accepted change lands once, a rejection leaves the ref unchanged, and replay works after a ledger wipe. Wire <code>selfcheck</code> into the engine’s own health checks, using fixture health commands inside <code>selfcheck</code> so it never recurses.
             </p>
           </div>
         </div>
@@ -101,7 +101,7 @@ export function FleetAndProofPage() {
       <Section id="adversarial-proof-matrix">
         <h2>The Adversarial Proof Matrix</h2>
         <p>
-          These are requirements, not results from an engine already built from the guide. Use real processes, storage and Git for integration faults and the declared finite model for scheduler enumeration. The first-run fixture is not a substitute.
+          Before trusting any continuous software engine unattended overnight, prove every failure boundary directly with automated fault-injection tests. These rows are requirements to prove rather than results from an engine already built from this guide. Use real processes, storage, and Git for integration faults and the declared finite model for scheduler enumeration; the first-run fixture is not a substitute.
         </p>
 
         <table>

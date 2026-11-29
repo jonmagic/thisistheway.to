@@ -36,7 +36,7 @@ export function LivenessAndRecoveryPage() {
       <Section id="classifying-stuckness">
         <h2>Classifying Stuckness &amp; Climbing the Retry Ladder</h2>
         <p>
-          A new or reevaluated task is <code>ready</code> if eligible, otherwise <code>waiting</code> with a reason and wake event. Recheck eligibility before claiming; only a lease moves it to <code>running</code>. A finished attempt frees the slot and records its outcome separately. <code>landed</code>, <code>retired</code>, and <code>needs-human</code> end automatic execution of that version. Rollback reopens a still-current landed task, an operator can retry an escalation, and a new authorized contract gets its own state. Deletion cancels work and enters <code>retired</code>. A failure updates only its own task, not independent work.
+          A wall-clock timeout is a blunt instrument. Before spending a goal’s retry budget, classify why an attempt stopped advancing and move the task through an explicit set of states. A new or reevaluated task starts as <code>ready</code> if it is eligible to run, or <code>waiting</code> with a clear reason and wake event if something blocks it. Recheck eligibility before claiming, and let only an acquired lease move a task to <code>running</code>. When an attempt finishes, free its slot and record its outcome separately. <code>landed</code>, <code>retired</code>, and <code>needs-human</code> end automatic execution for that contract version, though a verified rollback reopens a still-current landed task, an operator can retry an escalation, and a new authorized contract gets its own state. Deleting a goal cancels in-flight work and moves it to <code>retired</code>, and a failure updates only its own task without freezing independent work.
         </p>
         <table>
           <thead><tr><th>Attempt outcome or scheduler event</th><th>Next task state and wake</th><th>Charge a code retry?</th></tr></thead>
@@ -52,7 +52,7 @@ export function LivenessAndRecoveryPage() {
           </tbody>
         </table>
         <p>
-          An outage or interruption is confirmed only by controller, adapter, or supervisor evidence tied to the request or lease window (such as a classified infrastructure failure or a recorded host shutdown). Model or worker claims and elapsed time alone do not qualify. Record the reason and supporting evidence in existing attempt diagnostics. Unexpected successful access or mutation outside the boundary, or credential exposure, can establish containment loss; a denied operation is evidence the boundary held, not a breach. Quarantine stops execution and admission on that runner until the boundary is repaired and re-proved.
+          Treat an outage or interruption as confirmed only when controller, adapter, or supervisor evidence ties it to the request or lease window, such as a classified infrastructure failure or a recorded host shutdown. Model or worker claims and elapsed time alone never qualify. Record the reason and supporting evidence in attempt diagnostics. For containment, unexpected successful access or mutation outside the workspace boundary (or credential exposure) can establish containment loss, whereas a denied operation is evidence that the boundary held rather than a breach. Quarantine stops execution and admission on that runner until the boundary is repaired and re-proved.
         </p>
 
         <div class="ce-grid-2">
@@ -65,19 +65,19 @@ export function LivenessAndRecoveryPage() {
           <div class="ce-card">
             <h3 class="ce-card-title">Classify Before Parking</h3>
             <p>
-              On expiry, reconcile any completed ref advance before charging an unexplained failure. The controller applies this once; the revoked worker never charges or requeues itself. An impossible dependency becomes <code>needs-human</code> with its blocker.
+              Confirmed infrastructure outages like connection resets, DNS drops, and host shutdowns are not code bugs, so park affected goals with backoff without burning retry budget. On lease expiry, reconcile any completed ref advance before charging an unexplained failure. The controller applies this once, and a revoked worker never charges or requeues itself. An impossible dependency moves to <code>needs-human</code> with its blocker recorded.
             </p>
           </div>
           <div class="ce-card">
             <h3 class="ce-card-title">Evidence-Carrying Strategy Rotation</h3>
             <p>
-              Start <code>direct</code>. After the first counted failure, retry with <code>diagnose</code> and the evidence. If that retry stalls or repeats a normalized failure, try a smaller <code>alternative</code> within the retry limit. If you escalate, record goal and contract IDs, the reason and each attempt's outcome and evidence. Give the operator a choice: retry with guidance, revise the contract, or retire the goal.
+              Retrying the identical prompt repeats the identical failure. Climb an explicit retry ladder starting with <code>direct</code>, moving to <code>diagnose</code> with raw failure evidence after the first counted failure, and trying a smaller <code>alternative</code> within the retry limit if that stalls or repeats a normalized failure. When escalating, record the goal and contract IDs, the reason, and each attempt’s outcome and evidence, and give the operator clear choices: retry with guidance, revise the contract, or retire the goal.
             </p>
           </div>
           <div class="ce-card">
             <h3 class="ce-card-title">Oscillation &amp; File-Reversal Guards</h3>
             <p>
-              Stop repeated no-progress work or an <code>A → B → A</code> cycle. Compare candidate diffs to inverse patches of live engine landings on touched paths. Reject a detected reversal unless the contract names the landing and a human authorizes it. Health repair records rollback separately.
+              Hash candidate diffs and normalized failure signatures across attempts to stop repeated no-progress retries or <code>A → B → A</code> cycles immediately. Also compare candidate diffs against inverse patches of live engine landings on touched paths, rejecting any detected reversal unless the contract explicitly names that landing and a human authorizes it. Health repair records rollback separately.
             </p>
           </div>
         </div>
@@ -134,20 +134,24 @@ export function LivenessAndRecoveryPage() {
         </p>
         <ol>
           <li>
-            <strong>One deterministic tick.</strong> Reconcile completed work, current contracts, ref history and expired leases. Consume cached results and start due bounded probes and sync work if enabled; do not await remote or status I/O on the dispatch path. Snapshot health, dependencies, slots, approvals, cooldowns, budgets and flags. Pure <code>nextAction(snapshot)</code> schedules due health or repair first: verify unverified tips before normal dispatch or planning; known broken tips admit only repairs. Otherwise dispatch eligible work in stable order, plan if allowed, or wait for a named event. Apply the result outside the function, rechecking ownership.
+            <strong>Unify every decision in one deterministic tick.</strong> First reconcile completed work, live contracts, ref history, and expired leases, consume cached probe results, and start due bounded probes or sync work without awaiting remote or status I/O on the dispatch path. Snapshot health, dependencies, slots, approvals, cooldowns, budgets, and pause/drain flags, then pass that snapshot to one pure <code>nextAction(snapshot)</code> function. Schedule due health or repair work first (verify unverified tips before normal dispatch or planning, and admit only repairs on a known broken tip), then dispatch eligible work in a stable order, plan if allowed, or wait for a named wake event. Apply the returned action outside the pure function while rechecking ownership.
           </li>
           <li>
-            <strong>Reserve allowance before each call.</strong> Record provider, model, role and attempt with reported tokens or cost, turns, and host API calls as available. Workers on the same allowance share an admission counter or have separate allocations. Keep a conservative reservation or use an explicit call cap when usage is unavailable; a call cap is not a token limit. Use a per-session output or spending bound where available.
+            <strong>Reserve budget allowance before each call.</strong> Record the provider, model, role, and attempt alongside reported tokens or cost, turns, and host API calls as available. Workers drawing from the same allowance must share an admission counter or hold separate allocations. When usage data is unavailable, keep a conservative reservation or enforce an explicit call cap (and never call a call cap a token limit), using a per-session output or spending bound where available.
           </li>
-          <li><strong>Shed optional work first.</strong> Pause planning and discovery before repairs or human goals. At the hard limit, use an authorized fallback with allowance left or park until the window refills. Keep local verification and status running. Prove concurrent calls cannot each take the last allowance, unknown usage does not go uncharged, and restart preserves the next wake time.</li>
+          <li>
+            <strong>Shed optional work before hitting hard limits.</strong> Pause automatic planning and discovery before touching repairs or human goals. At the hard limit, switch to an authorized fallback that still has allowance left or park until the window refills while keeping local verification and status running. Prove that concurrent calls cannot each grab the last unit of allowance, unknown usage is never free, and restarts preserve the next wake time.
+          </li>
           <li>
             <strong>Guard planning passes against races.</strong> Hold a planner-pass lease so two passes never overlap in one checkout, and snapshot both the ambition hash and landing tip before invoking the planner, discarding the reply cleanly if either moved while the planner was thinking.
           </li>
           <li>
-            <strong>Exhaust the declared finite model.</strong> Declare task states, wake events, a dependency abstraction such as ready, waiting upstream or impossible, and flags for health, slots, approvals, backoff, budgets, connectivity, planning, pause and drain. Constrain reachability: running owns a slot, deleted tasks cannot dispatch and only repair runs on a broken tip. Enumerate all reachable states and successors. Non-terminal states must act or name a wake that changes eligibility; parked tasks must not hide independent work. Record the scope and test real missing and cyclic dependencies separately. The model cannot guarantee that an external event arrives.
+            <strong>Exhaustively check a declared finite scheduler model.</strong> Because <code>nextAction</code> is pure over a compact finite set of flags, declare the task states, wake events, a dependency abstraction (such as ready, waiting upstream, or impossible), and flags for health, slots, approvals, backoff, budgets, connectivity, planning, pause, and drain. Constrain reachability (for example, <code>running</code> owns a slot, deleted tasks cannot dispatch, and only repair runs on a broken tip), then enumerate every reachable state and successor in your test suite. Assert that every non-terminal state either acts or names a wake event that changes eligibility, and that parked tasks never hide independent ready work. Record the model’s scope, test real missing and cyclic dependencies separately, and remember the model cannot guarantee that an external event actually arrives.
           </li>
         </ol>
-        <p>Use an external supervisor for continuous operation, or make <code>run --once</code> stop admitting by a configured deadline, finish or cancel and clean up its children, persist state and exit. Reconcile before resuming after restart.</p>
+        <p>
+          Run the engine under an external supervisor for continuous operation, or make <code>run --once</code> stop admitting by a configured deadline, finish or cancel and clean up its children, persist state, and exit cleanly. Always reconcile state before resuming after a restart.
+        </p>
 
         <SchedulerLivenessDiagram />
       </Section>

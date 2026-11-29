@@ -19,7 +19,7 @@ export function StateAndContractsPage() {
           In an interactive chat, keeping requirements, progress notes, and decisions inside the conversation feels convenient. Once an engine runs continuously across retries, machine restarts, or parallel workers, chat memory breaks down. Context windows fill up, compact, or vanish when a process crashes. Two workers cannot safely share a chat transcript, and a human cannot revise a requirement mid-flight by editing a message from forty minutes ago.
         </p>
         <p>
-          Keep durable intent and landing history separate from a local ledger for leases, retries, approvals and budgets. Give each attempt an isolated, disposable workspace. Git, Markdown, SQLite and local run directories are suggested adapters, not requirements.
+          Split state across three explicit interfaces: a <strong>durable intent and provenance interface</strong> for authoritative truth, a <strong>local ledger and evidence interface</strong> for fast coordination (leases, retries, approvals, and budgets) on one machine, and an <strong>isolated workspace interface</strong> where agents can do messy work and be discarded cleanly. Throughout this guide, Git, Markdown files, SQLite, and local run directories appear as a suggested zero-infrastructure default adapter, while any database, object store, or sandbox runtime that satisfies the interface works just as well.
         </p>
 
         <StatePlanesDiagram />
@@ -39,7 +39,7 @@ export function StateAndContractsPage() {
           </li>
         </ul>
         <p>
-          Bind intent and landing authorization to an immutable version. The sample below maps intent to <code>ambitionId</code>, <code>title</code>, <code>body</code>, <code>scope</code>, <code>acceptance</code> and <code>nonGoals</code>; the other fields specify how work is run, checked and approved. Changes that affect behavior or authorization must invalidate or revalidate in-flight work. Pure queue ordering stays out; recheck prerequisites and live trusted policy before landing.
+          Treat the <strong>content hash of a goal’s behavioral fields</strong> as the immutable contract identifier for any running attempt, binding intent and landing authorization to a single version. In the example below, intent lives in <code>ambitionId</code>, <code>title</code>, <code>body</code>, <code>scope</code>, <code>acceptance</code>, and <code>nonGoals</code>, while the remaining fields specify how the work is run, checked, and approved. Any edit that changes accepted behavior or authorization must invalidate or revalidate in-flight work. Keep pure queue ordering like priority out of the hash so reprioritizing a queue never invalidates healthy attempts, and recheck prerequisites and live trusted policy before landing.
         </p>
 
         <div class="ce-failure-box">
@@ -64,20 +64,28 @@ export function StateAndContractsPage() {
 
       <Section id="contract-example">
         <h2>One Goal, One Attempt, One Landing</h2>
-        <p>The sample goal is <code>{'{ id: "greet", priority: 1, dependsOn: [], contract: [...] }'}</code>. Pair the ID with the hash; it is not part of the encoding. This adapter's ordered fields are:</p>
+        <p>
+          To make this concrete, here is how one goal, its contract hash, an attempt, and a landing record fit together. The sample goal is <code>{'{ id: "greet", priority: 1, dependsOn: [], contract: [...] }'}</code>, where the ID is the stable key paired with the hash rather than part of the hashed payload. This adapter’s ordered contract fields are:
+        </p>
         <pre><code>[version, ambitionId, title, body, scope, acceptance, nonGoals, contentKind, approval, executor, command, metric]</code></pre>
-        <p><code>version</code> is <code>engine-contract-v1</code>; <code>ambitionId</code>, <code>title</code>, <code>body</code> are strings. <code>scope</code> is an array of allowed repo-relative paths; <code>acceptance</code> and <code>nonGoals</code> are arrays of strings. Content kind is <code>code|prose</code>; approval is <code>none|human</code> at landing, separate from admission; executor is <code>agent|command</code>. <code>command</code> is a nonempty string for the command executor, <code>null</code> otherwise; <code>metric</code> is <code>null</code> or <code>[command, better]</code> with a nonempty command and <code>higher|lower</code> direction. Reject unknown values.</p>
+        <p>
+          Here <code>version</code> is <code>engine-contract-v1</code>, and <code>ambitionId</code>, <code>title</code>, and <code>body</code> are strings. <code>scope</code> is an array of allowed repo-relative paths, and <code>acceptance</code> and <code>nonGoals</code> are arrays of strings. <code>contentKind</code> is <code>code|prose</code>, <code>approval</code> is <code>none|human</code> at landing (separate from goal admission), and <code>executor</code> is <code>agent|command</code>. <code>command</code> is a nonempty string for the command executor and <code>null</code> otherwise, and <code>metric</code> is either <code>null</code> or <code>[command, better]</code> with a nonempty command and <code>higher|lower</code> direction. Reject unknown values instead of guessing.
+        </p>
         <pre><code>{'["engine-contract-v1","bootstrap","Return hello","Make greet return hello.",["greet"],["./check passes"],["No CLI changes"],"code","none","agent",null,["./metric","higher"]]'}</code></pre>
-        <p>Hash canonical JSON (RFC 8785) as UTF-8 bytes with SHA-256, with no BOM or trailing newline. This line hashes to <code>41f2af5384943d176007d44cc3c4700d8b8ddb317d72484d23bfd44f9947eda9</code>. Below, <code>H</code> is <code>engine-contract-v1:</code> followed by that digest, and <code>B</code> is the recorded base commit. Changing the metric direction changes the digest; reprioritizing alone does not. Independent engines can choose another format. Peers sharing persisted state must use compatible encodings or explicitly migrate the hashes and their proof associations.</p>
+        <p>
+          Hash canonical JSON (RFC 8785) as UTF-8 bytes with SHA-256, with no BOM or trailing newline. This line hashes to <code>41f2af5384943d176007d44cc3c4700d8b8ddb317d72484d23bfd44f9947eda9</code>. Below, <code>H</code> is <code>engine-contract-v1:</code> followed by that digest, and <code>B</code> is the recorded base commit. Flipping the metric direction changes the digest, while changing only <code>priority</code> does not. Independent engines can pick another encoding, though peers sharing persisted state must use compatible encodings or migrate explicitly without losing the link to prior proofs and landings.
+        </p>
         <pre><code>{`Attempt: { id: "a1", target: "fixture:engine-demo", goalId: "greet", contractHash: H, baseSha: B, generation: "g1", fence: 1, phase: "review", evidenceRef: "runs/a1/" }
 Landing: { goalId: "greet", contractHash: H, attemptId: "a1", ambitionId: "bootstrap" }`}</code></pre>
-        <p>Write the landing record into history, for example as Git trailers. Identify completed work by the goal ID and contract hash in the target history, not by goal ID alone.</p>
+        <p>
+          Write that landing record into durable history (for example as Git commit trailers) and identify completed work by both the goal ID and contract hash in target history, never by goal ID alone.
+        </p>
       </Section>
 
       <Section id="worktrees-and-trailers">
         <h2>Workspace Isolation &amp; Durable Landing Provenance</h2>
         <p>
-          Never let a builder edit a human checkout. Start each attempt at the current target commit with read-only project dependencies, then discard the workspace when the attempt ends. A disposable Git worktree provides the starting tree, not the security boundary. Use an OS sandbox or isolated worker as described in <a href="/engine/verification-and-landing#builder-tools">the builder tools section</a>.
+          Never let an autonomous builder edit a human’s primary checkout. Behind your <strong>Workspace Isolation interface</strong>, start each attempt in a fresh workspace at the current target commit with read-only project dependencies so real builds and tests work, then discard the workspace when the attempt ends. Keep in mind that a disposable Git worktree only gives you a clean starting tree, not a security boundary; use an OS sandbox or isolated worker as described in <a href="/engine/verification-and-landing#builder-tools">the builder tools section</a>.
         </p>
         <p>
           Behind your <strong>Landing Provenance interface</strong>, attach an atomic provenance record to every landed change naming the goal ID, exact contract hash, attempt ID, and originating ambition or discovery hypothesis. The suggested default adapter is plain <code>Key: value</code> Git commit trailers on the target branch; teams using external release systems can implement the same interface with a durable deployment ledger keyed to commit SHAs.
@@ -87,16 +95,16 @@ Landing: { goalId: "greet", contractHash: H, attemptId: "a1", ambitionId: "boots
           <div class="ce-card">
             <h3 class="ce-card-title">Why atomic provenance beats status files</h3>
             <p>
-              A separate mutable status file can drift after a revert or crash. Stamp engine landings and engine rollbacks so history shows which contract landed and whether the engine later removed it.
+              A separate mutable status file drifts from reality after a revert, cherry-pick, or crash. Stamping engine landings and engine rollbacks directly onto commits means history itself shows which contract landed and whether the engine later removed it.
             </p>
           </div>
           <div class="ce-card">
             <h3 class="ce-card-title">Rebuilding from scratch after a wipe</h3>
             <p>
-              Fold only trusted landing and rollback records reachable in target history. Either explicitly trust repository-authorized writers not to forge reserved controller records or use an adapter that authenticates those records independently; Git author and trailer text do not authenticate them. Only an explicit trusted <code>{'Rollback-Of: <landing-sha>'}</code> reconstructs a rollback charge and removes that exact landing, not every landing for the contract. Requeue still-current eligible work with no live landing. History cannot recover live leases, approvals, other retry history or provider spend. Invalidate unsupported approvals and recover usage from durable records or wait out the budget window before model admission.
+              If you delete the entire local ledger and restart, replay only trusted landing and rollback records reachable in target history. Because plain Git author and trailer text cannot authenticate themselves, either explicitly trust repository-authorized writers not to forge reserved controller records or use an adapter that authenticates them independently. Only an explicit trusted <code>{'Rollback-Of: <landing-sha>'}</code> reconstructs a rollback charge and removes that exact landing (not every landing for the contract), requeuing still-current eligible work that has no live landing. History cannot recover live leases, approvals, other retry history, or provider spend, so invalidate unsupported approvals and either recover usage from durable records or wait out the budget window before admitting new model calls.
             </p>
             <p>
-              <strong>A human revert is steering, not engine rollback.</strong> After a wipe, a human <code>git revert</code> without trusted <code>Rollback-Of</code> leaves the original landing live for replay purposes: the contract stays done, with no requeue or rollback charge. Do not infer rollback from the diff. To pursue the change again, create a new goal or make a behavioral edit that produces a new contract hash. A priority-only edit does not reopen the work.
+              <strong>A human revert is steering, not engine rollback.</strong> After a wipe, a human <code>git revert</code> without a trusted <code>Rollback-Of</code> trailer leaves the original landing live for replay purposes, so the contract stays done with no requeue or rollback charge. Never infer rollback from the diff. To pursue the change again, create a new goal or make a behavioral edit that produces a new contract hash; a priority-only edit does not reopen the work.
             </p>
           </div>
         </div>
@@ -107,7 +115,9 @@ Landing: { goalId: "greet", contractHash: H, attemptId: "a1", ambitionId: "boots
         <p>
           Behind your <strong>Evidence &amp; Telemetry interface</strong>, write raw append-only artifacts for every attempt outside source control: the exact contract snapshot, prompt, tool and event stream, full diff, verbatim stdout/stderr from every check, review verdict, and which model profile and reasoning effort ran. Local run directories with JSONL logs are the simplest default adapter; object storage or log pipelines implement the same interface. Never rely on an agent’s summary alone when raw logs give humans and retry passes ground truth.
         </p>
-        <p>Keep raw evidence in controller-owned, repository-scoped storage with authorized readers and a retention limit. Do not collect credential values or dump environment variables. Broader status and exports use sanitized summaries, not raw prompts, diffs or logs. Redaction is imperfect and does not replace access control.</p>
+        <p>
+          Because prompts, diffs, and command output often carry sensitive context, treat raw evidence as private by default. Store it in controller-owned, repository-scoped storage with authorized readers and a retention limit, never collect credential values or dump environment variables, and expose sanitized summaries instead of raw prompts, diffs, or logs in broader status views and exports. Redaction is imperfect and never replaces real access control.
+        </p>
         <p>
           Alongside raw evidence, keep a small <strong>Local Operational Ledger interface</strong> (suggested default adapter: embedded SQLite in WAL mode; alternative: Postgres or another transactional store). Keep the responsibility split razor-sharp:
         </p>
@@ -151,7 +161,7 @@ Landing: { goalId: "greet", contractHash: H, attemptId: "a1", ambitionId: "boots
 
         <h3>Monotonic Fencing Tokens</h3>
         <p>
-          Issue a strictly increasing per-goal integer fence on each lease acquisition within a ledger generation. At every attempt mutation and promotion, compare the attempt's <code>(ledger generation, per-goal fence)</code> against the authoritative current tuple in the same transaction or promotion critical section. Reject a mismatch atomically, even when the numeric fences match. Initialize a fresh, never-reused generation after a wipe, before accepting attempt operations.
+          Give every lease acquisition a strictly increasing per-goal integer fence (token 41 for Attempt 1, token 42 for Attempt 2) scoped to a ledger generation. At every attempt mutation and promotion, compare the attempt’s <code>(ledger generation, per-goal fence)</code> against the authoritative current tuple inside the same transaction or promotion critical section, and reject any mismatch atomically even when the numeric fences match. After a ledger wipe, initialize a fresh, never-reused generation before accepting attempt operations so a waking worker from before the wipe can never collide with a new attempt carrying the same number.
         </p>
 
         <aside class="ce-info-box">
