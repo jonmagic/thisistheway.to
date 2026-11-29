@@ -31,8 +31,8 @@ export function VerificationAndLandingPage() {
       <Section id="builder-tools">
         <h2>Give Builders Tools, Not Control of the Engine</h2>
         <p>Start one fresh coding session in the attempt workspace. Pass the contract, scope, repo instructions, check commands and relevant failure evidence. Give the builder search, read, edit and test tools. Ask it to leave changes in the workspace, not return a patch in chat.</p>
-        <p>A worktree alone does not isolate a shell. Use an OS sandbox or isolated worker with only the attempt tree writable, approved read-only inputs, and a restricted environment. Keep shared Git metadata, engine state and verification policy outside its write boundary. Keep inference credentials on the adapter side and keep push and deployment credentials out of worker and test processes. Disable unneeded tools and restrict network access. Candidate checks need isolation too: a test can run changed code.</p>
-        <p>Stream activity to the controller and stop the process tree on completion or cancellation. The controller reads the actual tracked and untracked changes, enforces policy and runs its own checks. Prove a fixture can read a file, see a test fail, edit and rerun it, but cannot change a sibling checkout, the ledger or check policy. Reviewers get read-only inspection or a tool-free evidence packet.</p>
+        <p>A worktree alone does not isolate a shell. Use an OS sandbox or isolated worker with only the attempt tree writable, approved read-only inputs, and a restricted environment. Shared refs, Git metadata, engine state, verifier configuration and the evidence store stay controller-owned. Keep credentials out of worker and child commands and keep inference credentials on the adapter side. Disable unneeded tools and restrict network access. Candidate checks need the same boundary: a test can run changed code.</p>
+        <p>The controller receives activity, stops the process tree, checks actual tracked and untracked changes, runs checks and stores the captured output. In throwaway repos, make a builder and a check try to overwrite a sibling file, target ref, ledger, verifier settings and sealed gate evidence; submit equivalent requests through the reviewer's tools. Assert denial and unchanged digests and ref before promotion. Add a harmless marker to raw gate output: an authorized reader can see it, an unrelated repo cannot, and exported status omits it.</p>
       </Section>
 
       <Section id="deterministic-gates">
@@ -72,7 +72,7 @@ export function VerificationAndLandingPage() {
       <Section id="fresh-context-review">
         <h2>Layer 2: Fail-Closed Fresh-Context Review &amp; Backtesting</h2>
         <p>
-          Deterministic checks catch syntax errors, type mismatches, and covered regressions, but they cannot judge whether an implementation honors the spirit of a contract or quietly over-engineers a simple module. Spawn a completely separate reviewer session with a blank context window and refuse all file-write permissions. Give it only three inputs:
+          Spawn a fresh reviewer without builder chat history. Enforce read-only inspection outside the prompt, with no unrestricted shell, or give it a tool-free evidence packet. Provide:
         </p>
         <ol>
           <li><strong>The original goal contract</strong> (exact content-hashed specification).</li>
@@ -92,7 +92,7 @@ export function VerificationAndLandingPage() {
 
         <h3>Backtest Your Reviewer Like Production Code</h3>
         <p>
-          Do not treat reviewer prompt edits or model swaps as acts of faith. Maintain a <strong>sealed, versioned diff corpus</strong> labeled by humans (known-good changes alongside subtle bugs, weakened tests, and contract misses) and run an automated reviewer backtest command against those commits inside disposable repositories without ever exposing the human labels to the grader. Changing a reviewer prompt or model should pass the corpus before rolling out to unattended loops.
+          Have a human pick and label a few changes: a valid change, a defect, a contract miss and weakened verification. Version the labels separately from the contracts, diffs and check evidence sent to the reviewer. Run the backtest in disposable repos and compare missed defects and false rejections separately to a human-approved baseline before changing the prompt, model or effort. The credential-free fixture tests verdict handling, not reviewer quality.
         </p>
 
         <div class="ce-failure-box">
@@ -137,7 +137,7 @@ export function VerificationAndLandingPage() {
 
         <ol>
           <li><strong>Only undo engine-owned work.</strong> Inspect landings after the last verified ancestor. Never revert a human commit or a human-owned PR delivery. If ownership is uncertain, open a repair goal instead.</li>
-          <li><strong>Probe newest-first until healthy.</strong> In an isolated sandbox, revert candidate engine commits from newest to oldest until the health check passes. The commit whose removal restores health is the culprit.</li>
+          <li><strong>Probe newest-first until healthy.</strong> In an isolated sandbox, undo eligible engine changes from newest to oldest until the health check passes. Re-test to narrow down what actually had to be removed.</li>
           <li><strong>Spare innocent changes.</strong> Restore newer changes one at a time, checking health each time. Publish with compare-and-swap and never force-rewrite a shared branch. Charge only what the verified repair removed; record when interacting changes could not be separated.</li>
           <li><strong>Handle a broken tip without guessing.</strong> If undoing eligible engine changes cannot restore health, do not charge in-flight attempts. Open a repair goal and run only repair work until the tip is healthy.</li>
         </ol>

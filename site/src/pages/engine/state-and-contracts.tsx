@@ -19,7 +19,7 @@ export function StateAndContractsPage() {
           In an interactive chat, keeping requirements, progress notes, and decisions inside the conversation feels convenient. Once an engine runs continuously across retries, machine restarts, or parallel workers, chat memory breaks down. Context windows fill up, compact, or vanish when a process crashes. Two workers cannot safely share a chat transcript, and a human cannot revise a requirement mid-flight by editing a message from forty minutes ago.
         </p>
         <p>
-          Split state across three explicit interfaces: a <strong>durable intent and provenance interface</strong> for authoritative truth, a <strong>reconstructible local ledger and evidence interface</strong> for fast coordination on one machine, and an <strong>isolated workspace interface</strong> where agents can do messy work and be discarded cleanly. Throughout this guide, Git, Markdown files, SQLite, and local run directories appear as a suggested zero-infrastructure default adapter, while any database, object store, or sandbox runtime that satisfies the interface works just as well.
+          Keep durable intent and landing history separate from a local ledger for leases, retries, approvals and budgets. Give each attempt an isolated, disposable workspace. Git, Markdown, SQLite and local run directories are suggested adapters, not requirements.
         </p>
 
         <StatePlanesDiagram />
@@ -39,7 +39,7 @@ export function StateAndContractsPage() {
           </li>
         </ul>
         <p>
-          Hash a canonical encoding of the goal's behavioral fields: title, body, separately stored acceptance criteria, non-goals and content kind, approval policy, executor, check command, and metric. Exclude scheduling hints such as priority, dependency ordering, or retry budget. Store the goal ID, contract hash, target, base SHA, fence, phase and evidence reference on every attempt. Recognize completed work by the goal and its contract hash, not the goal ID alone.
+          Hash the goal's behavioral fields: title, body, acceptance criteria, non-goals, content kind, approval, executor and command, and metric command and direction (<code>better</code>: <code>higher</code> or <code>lower</code>). Changes that affect behavior or authorization must invalidate or revalidate in-flight work. Pure queue ordering stays out of the hash; recheck prerequisites and trusted policy before landing.
         </p>
 
         <div class="ce-failure-box">
@@ -62,6 +62,16 @@ export function StateAndContractsPage() {
         </details>
       </Section>
 
+      <Section id="contract-example">
+        <h2>One Goal, One Attempt, One Landing</h2>
+        <p>One possible goal record is <code>{'{ id: "greet", priority: 1, dependsOn: [], contract: [...] }'}</code>. Its contract array holds the encoding version, ambition ID, title, body, acceptance criteria, non-goals, content kind, approval policy, executor, optional command, and optional metric as a command and direction:</p>
+        <pre><code>{'["engine-contract-v1","bootstrap","Return hello","Make greet return hello.",["./check passes"],["No CLI changes"],"code","auto","agent",null,["./metric","higher"]]'}</code></pre>
+        <p>Hash canonical JSON (RFC 8785) as UTF-8 bytes with SHA-256, with no BOM or trailing newline. This line hashes to <code>729affbbd0a7499507565087c7f9918fc59c93813afbb91a035496875a9e3d25</code>. Below, <code>H</code> is <code>engine-contract-v1:</code> followed by that digest, and <code>B</code> is the recorded base commit. Changing the metric direction changes the digest; reprioritizing alone does not. Peers must use the same encoding or explicitly migrate existing hashes and their proof associations.</p>
+        <pre><code>{`Attempt: { id: "a1", target: "fixture:engine-demo", goalId: "greet", contractHash: H, baseSha: B, fence: "g1:1", phase: "review", evidenceRef: "runs/a1/" }
+Landing: { goalId: "greet", contractHash: H, attemptId: "a1", ambitionId: "bootstrap" }`}</code></pre>
+        <p>Write the landing record into history, for example as Git trailers. Identify completed work by the goal ID and contract hash in the target history, not by goal ID alone.</p>
+      </Section>
+
       <Section id="worktrees-and-trailers">
         <h2>Workspace Isolation &amp; Durable Landing Provenance</h2>
         <p>
@@ -75,7 +85,7 @@ export function StateAndContractsPage() {
           <div class="ce-card">
             <h3 class="ce-card-title">Why atomic provenance beats status files</h3>
             <p>
-              A separate mutable status file drifts from reality after a revert, cherry-pick, or crash. Provenance tied directly to the landed commit travels with history: if the commit is on the branch, the contract landed; if it was reverted, history shows that too.
+              A separate mutable status file can drift after a revert or crash. Stamp engine landings and engine rollbacks so history shows which contract landed and whether the engine later removed it.
             </p>
           </div>
           <div class="ce-card">
@@ -92,6 +102,7 @@ export function StateAndContractsPage() {
         <p>
           Behind your <strong>Evidence &amp; Telemetry interface</strong>, write raw append-only artifacts for every attempt outside source control: the exact contract snapshot, prompt, tool and event stream, full diff, verbatim stdout/stderr from every check, review verdict, and which model profile and reasoning effort ran. Local run directories with JSONL logs are the simplest default adapter; object storage or log pipelines implement the same interface. Never rely on an agent’s summary alone when raw logs give humans and retry passes ground truth.
         </p>
+        <p>Keep raw evidence in controller-owned, repository-scoped storage with authorized readers and a retention limit. Do not collect credential values or dump environment variables. Broader status and exports use sanitized summaries, not raw prompts, diffs or logs. Redaction is imperfect and does not replace access control.</p>
         <p>
           Alongside raw evidence, keep a small <strong>Local Operational Ledger interface</strong> (suggested default adapter: embedded SQLite in WAL mode; alternative: Postgres or another transactional store). Keep the responsibility split razor-sharp:
         </p>

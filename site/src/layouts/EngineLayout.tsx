@@ -12,7 +12,7 @@ export const ENGINE_CHAPTERS = [
     fullTitle: "State, Contracts & Storage Interfaces",
     shortLabel: "1. State",
     summary:
-      "Replace ephemeral chat history with explicit storage interfaces for content-hashed contracts, durable landing provenance, reconstructible operational ledgers, and isolated workspaces, using Git and local files as a suggested zero-infrastructure adapter.",
+      "Keep versioned goal contracts and landing history durable. Keep operational state separate and confine each attempt to its own workspace.",
   },
   {
     href: "/engine/verification-and-landing",

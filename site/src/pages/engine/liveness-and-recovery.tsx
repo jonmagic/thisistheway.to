@@ -36,8 +36,18 @@ export function LivenessAndRecoveryPage() {
       <Section id="classifying-stuckness">
         <h2>Classifying Stuckness &amp; Climbing the Retry Ladder</h2>
         <p>
-          Track ready, running, landed, awaiting approval, cooling down, and needs human. Record the failure kind, evidence, and next retry time; the controller decides the transition. A stale contract or lost lease discards the attempt, not the current goal. Charge the goal only for failures attributable to its work, such as a timeout, a bad diff or a failing check on a verified base.
+          A ready goal becomes running, then lands, parks, returns to ready or needs a human. Record the outcome and evidence reference. A parked goal releases its slot so other eligible goals can move.
         </p>
+        <table>
+          <thead><tr><th>What happened</th><th>What happens next</th><th>Charge a code retry?</th></tr></thead>
+          <tbody>
+            <tr><td>Candidate fails on a verified base, stalls, or gets a blocking review finding</td><td>Retry with evidence at a bounded deadline, or ask a human when retries run out</td><td>Yes</td></tr>
+            <tr><td>Confirmed network outage or unverified base</td><td>Park with bounded backoff; wake at the retry or health-check deadline. A broken tip admits only repair work</td><td>No</td></tr>
+            <tr><td>Contract superseded or worker fenced out</td><td>Abort the superseded attempt and schedule the new version if eligible. A fenced worker stops and leaves ownership to the current holder</td><td>No</td></tr>
+            <tr><td>Engine interrupted or approval required</td><td>Reconcile on restart, or park until the matching approval decision. Revalidate before landing</td><td>No</td></tr>
+            <tr><td>Allowance exhausted</td><td>Scheduler waits for window refill or eligible fallback; no new model attempt starts without admission</td><td>No</td></tr>
+          </tbody>
+        </table>
 
         <div class="ce-grid-2">
           <div class="ce-card">
@@ -47,9 +57,9 @@ export function LivenessAndRecoveryPage() {
             </p>
           </div>
           <div class="ce-card">
-            <h3 class="ce-card-title">Network-Drop Parking</h3>
+            <h3 class="ce-card-title">Classify Before Parking</h3>
             <p>
-              Park confirmed infrastructure outages and exhausted budgets without spending the goal's retries. Supersession, lease loss, shutdown and an unverified base also spend no retries. Name the event or deadline that will wake the goal; do not park unknown provider errors indefinitely.
+              Do not treat unknown provider errors as outages indefinitely. Keep the error and evidence so the next attempt or operator can distinguish an unavailable provider from a bad response.
             </p>
           </div>
           <div class="ce-card">

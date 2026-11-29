@@ -25,17 +25,36 @@ Stop trying to make a coding agent finish a large task in one chat prompt. Wrap 
 
 If you are building from “build an engine in LANGUAGE for REPO,” keep that language and target. Record the engine source repo, target repo and authorized branch, approved provider and budget limits, and check commands as separate settings. Start in disposable local repositories until you have authority to use a real target, credentials, or remote. Use the project's existing commands; if none can prove the first behavior, add a focused check. You do not need a web UI, a second provider, or a plugin framework to start.
 
+Prefer the standard library and small modules. Turn enforceable rules into checks with useful failure messages instead of asking the builder to remember them.
+
 1. **Land one contract locally (chapters 1–2).** Build `run`, `status`, and a credential-free `selfcheck` through the same engine path. Use fixture builder and reviewer adapters, real Git and checks, and a throwaway repo. Prove a passing goal lands exactly once, a rejected or malformed verdict never advances the ref, and a crash after ref advance or a ledger wipe does not repeat the landing. Run `selfcheck` as an engine health check; the nested fixture uses fixture health commands, not `selfcheck` again.
 2. **Replace the fixture with real tools (chapters 2–3).** Prove the builder can read, edit and run tests in its attempt workspace. Try to write outside it, change verification policy, or leave a child process running after cancellation; none should escape the boundary. With a fresh independent reviewer, land one small real change to the engine through its normal entry point. This is a self-hosting proof, not handoff.
-3. **Keep one repository moving (chapters 2–4).** Add the durable scheduler, bounded planner, approval parking, recovery, and budgets. Prove a planner-created step lands after the seed queue drains, an unrelated goal advances while another is parked or cooling down, and a forced regression charges only its culprit. Restart mid-run and show `status` and evidence identify what happened and what wakes next. Prove the single-repo paths in matrix rows 1–7 before handing off.
+3. **Keep one repository moving (chapters 2–4).** Add the durable scheduler, bounded planner, approval parking, recovery, and budgets. Prove a planner-created step lands after the seed queue drains and an unrelated goal advances while another is parked. Inject both an engine regression (charge only what the verified rollback removed) and a broken tip with no safe rollback (block ordinary landings and surface a repair goal). Restart mid-run and show `status` identifies what happened and what wakes next. Prove the single-repo paths in matrix rows 1–7 before handing off.
 4. **Work on a second repository and with a peer (chapter 5).** Run the same executable against an independently initialized repo with its own commands and policy. Prove no checkout or state leakage, a peer race yields one landing, and pull/push preserves human work and refreshes affected consumer artifacts (row 8). Do not use a language port as the second-repo proof.
 5. **Operate and finish (chapter 6).** Add resumable events, bounded operator views, discovery and fleet supervision. Prove status stays responsive through stalled probes and upgrades fail closed (row 9). Complete the final readiness bar before calling the engine ready.
 
 ### Hand off the work, not the authority
 
-The initial operator, not the builder or planner, sets the approved bootstrap ambition: finish this guide's remaining milestones in the requested language for the requested target. Keep a short record in version control of the current milestone, proof command and result, and remaining gaps. Seed one small goal for the next missing proof; let the planner propose the next step when the queue drains. Do not fork the language, replace the target, add providers, or change the product direction merely because the engine can.
+The initial operator, not the builder or planner, sets the approved bootstrap ambition: finish this guide's remaining milestones in the requested language for the requested target. Keep the approved objective, current milestone, proof command and result, and remaining gaps in version control. Seed one small goal for the next missing proof; let the planner propose the next step when the queue drains. Do not fork the language, replace the target, add providers, or change the product direction merely because the engine can.
 
 At the end of step 3, give the operator the exact run, status, drain and selfcheck commands, the verified commit, evidence locations, and known limits. If authorized, let the verified runtime continue steps 4–5 from the same ambition. Continue with the bootstrap agent if the engine cannot safely run the next step. Do not have a worker replace or restart its running engine. If a necessary permission, provider, or baseline check is missing, record the blocker and keep unrelated authorized work moving. Stop cleanly when the readiness proofs pass and the ambition is satisfied; further direction requires human approval.
+
+### First run: a local fixture
+
+One possible `engine.json` in an authorized target checkout (names and format are examples). Read it from a trusted source, not a candidate's working tree. In the fixture, `./check` asserts that `greet` returns `hello`, `./health` also tests an unchanged behavior, and `./metric` emits 0 before the fix and 1 after.
+
+```json
+{
+  "branch": "engine-demo",
+  "checks": ["./check"],
+  "healthChecks": ["./health"],
+  "protectedPaths": ["engine.json", "goals/**", "check", "health", "metric"],
+  "limits": { "attemptSeconds": 60, "maxAttempts": 3 },
+  "models": { "build": "fixture-builder", "review": "fixture-reviewer" }
+}
+```
+
+Run `engine selfcheck` with credentials unset and network off. It creates throwaway repos with the `greet` goal shown below and uses fixture providers through the real loop. Exit zero only if acceptance advances the ref once, a malformed verdict on an otherwise passing candidate leaves it unchanged, and replay after deleting the ledger skips landed work without rebuilding it. Example `status` results: `greet landed; evidence runs/a1/` or `greet rejected: malformed verdict; evidence runs/a2/`. An authorized reader can inspect the exact contract, diff, check output and verdict in those runs. Later, point `run` and `status` from the same executable at two different repositories, not at two copies of the engine source.
 
 ---
 
@@ -64,24 +83,38 @@ Never hard-wire Git CLI commands, one SQLite schema, one model SDK, one ticket h
 ### Three State Planes
 
 1. **Durable Intent & Provenance Interface (Authoritative Truth):** Stores ambitions, goal contracts, constraints, and landing provenance. Survives wiping any machine's local state.
-2. **Local Operational Ledger & Evidence Interface (Reconstructible Working Memory):** Stores active leases, monotonic fencing tokens, retry counters, strategy history, failure signatures, cooldowns, rolling budget windows, parked approvals, and pointers to raw evidence artifacts. On startup after a wipe, reconcile against durable intent and landing provenance so completed contracts are recognized without redoing work.
+2. **Local Operational Ledger & Evidence Interface:** Stores active leases, fences, retries, cooldowns, usage, parked approvals and evidence references. Reconcile landed outcomes from durable intent and provenance; do not infer missing operational state.
 3. **Workspace Isolation Interface (Disposable Scratchpad):** Every attempt receives a fresh isolated sandbox and a fresh agent context window; both are discarded cleanly when the attempt finishes or aborts.
 
 ### Ambition vs. Goal Boundary & Content-Hashed Contracts
 
 - **Ambition (zoomed out):** Describes the business or user problem, beneficiaries, end-state success criteria, constraints, and explicit stop rules. Routine goal authoring and automated planning read ambition and never modify it.
 - **Goal (zoomed in):** Describes one small, independently verifiable unit of work with observable acceptance criteria, explicit non-goals, prerequisites, risk/approval mode, content kind (`code` or `prose`), optional executor/command, and optional metric specification.
-- **Behavioral Contract Hash:** Compute a deterministic content hash over behavioral fields only (title, body, approval policy, executor, command, metric). Exclude scheduling metadata (priority, dependency ordering, retry budget) from the hash so reprioritizing work never invalidates healthy in-flight attempts.
-- **Start with one record of each kind:** `Goal { id, ambitionId, title, acceptance, nonGoals, approval, dependsOn }`; `Attempt { id, goalId, contractHash, baseSha, fence, phase, outcome, evidenceRef }`; `Landing { goalId, contractHash, attemptId, ambitionId }`. Hash a canonical encoding of the behavioral fields, including acceptance, non-goals and content kind when stored separately from the body. Bind the attempt to the target repo and branch. Use the landing tuple to recognize completed work, not the goal ID alone.
+- **Behavioral Contract Hash:** Include the objective and acceptance criteria, scope and non-goals, content kind, approval policy, executor and command, and metric command and direction (`better`: `higher` or `lower`). Any field that changes accepted behavior or authorization must invalidate or revalidate in-flight work. Pure queue ordering stays out. If changing a dependency only affects scheduling, keep it out of the hash but recheck readiness before landing. Revalidate under current trusted policy if checks, protected paths or other project permissions change; a gate or verdict under obsolete rules is not proof.
 - **Contract-Scoped Lifecycle Hygiene:**
   - If a goal is deleted while an attempt is in flight, abort the worker promptly and free its slot.
   - If a goal's behavioral contract hash changes while an attempt is in flight, mark that attempt `superseded`, discard its candidate, clear stale review feedback tied to the prior contract, and start fresh against the new hash.
   - Reconcile unknown, missing, cyclic, or restored dependencies in a single deterministic, order-independent pass so only affected goals block or escalate.
 
+### Example: one goal, one attempt, one landing
+
+Use any encoding that peers agree on. For this example, the goal is `{ id: "greet", priority: 1, dependsOn: [], contract: [...] }`. The `contract` array holds `[version, ambitionId, title, body, acceptance[], nonGoals[], contentKind, approval, executor, commandOrNull, metricOrNull]`. A metric is `[command, better]`. The goal ID is the stable key paired with the hash, not part of this encoding.
+
+Test vector: serialize the array as canonical JSON (RFC 8785), then hash the UTF-8 bytes with SHA-256, with no BOM or trailing newline. The exact input bytes for this ASCII example are:
+
+```text
+["engine-contract-v1","bootstrap","Return hello","Make greet return hello.",["./check passes"],["No CLI changes"],"code","auto","agent",null,["./metric","higher"]]
+```
+
+Expected lowercase hex digest: `729affbbd0a7499507565087c7f9918fc59c93813afbb91a035496875a9e3d25`. In this adapter `H` is `engine-contract-v1:` followed by that digest. Changing `better` to `lower` changes the digest; changing only `priority` does not. Peers must use the same persistent encoding and test vectors, or migrate explicitly without losing the association to prior proofs and landings. An older verdict cannot authorize a behavior change.
+
+An example attempt is `{ id: "a1", target: "fixture:engine-demo", goalId: "greet", contractHash: H, baseSha: B, fence: "g1:1", phase: "review", evidenceRef: "runs/a1/" }`, where `B` is the recorded base commit. On landing, stamp `{ goalId: "greet", contractHash: H, attemptId: "a1", ambitionId: "bootstrap" }` (for example as Git trailers). Use target history and `(goalId, contractHash)` to determine whether this work already landed.
+
 ### Monotonic Fencing, Portability & Degraded Local Status
 
 - **Monotonic Fencing Tokens:** Every lease acquisition increments a strictly monotonic integer token. Every ledger mutation and every landing critical section verifies that the caller's token still matches the highest token issued for that goal, rejecting stale waking workers atomically.
 - **A wipe is not a time machine.** Provenance recovers landed and reverted contracts, not live leases, parked approvals, retry history, or provider spend. Stop or fence out surviving workers before new claims (for example, rotate a ledger generation carried with each fence). Invalidate approvals without durable evidence, and recover usage from durable records or wait out the budget window before admitting model work.
+- **Raw evidence is private by default.** Keep it in controller-owned, repository-scoped storage with authorized readers and a retention limit. Do not collect credential values or dump environment variables. Expose sanitized summaries, not raw prompts, diffs or logs, in broader status and exports. Redaction is imperfect; keep raw proof available to authorized readers without relying on redaction for access control.
 - **Portable External References:** Ban hardcoded machine-local paths in tracked files. Resolve references to sibling repositories or external specifications read-only through relative paths or configured environment variables.
 - **Degraded Local Status:** Validate trusted repository metadata without blocking on slow VCS invocations, and allow read-only local status commands to report recorded tasks, leases, and decisions from the local ledger within a strict timeout even when local VCS or remote network calls hang.
 
@@ -97,9 +130,9 @@ Builders do not grade their own work. Every candidate passes deterministic gates
 
 Start with one coding-agent adapter. Give it a fresh session with the attempt directory as its working directory, the exact contract, scope and non-goals, applicable repo instructions, check commands, and a short excerpt from the last failure with its evidence reference. Let it search and read the repo, edit permitted files, and run project commands. Ask it to leave changes in the workspace and report what it ran, not to return a patch in chat.
 
-Enforce this outside the prompt. Run in an OS sandbox or isolated worker with only the attempt tree writable, approved read-only inputs, and a restricted environment. A Git worktree alone does not isolate a shell. Keep shared Git metadata, engine state and verifier settings inaccessible for writes; keep push, deployment, and other host credentials out of the worker and out of child commands. If inference needs credentials, keep them on the adapter side of the tool boundary. Limit network access and disable unneeded tools and integrations. Apply the same isolation to candidate commands during verification: changed code can execute during a test. Reviewers get read-only inspection or a tool-free evidence packet, never the builder's write or shell authority.
+Enforce this outside the prompt. Run in an OS sandbox or isolated worker with only the attempt tree writable, approved read-only inputs, and a restricted environment. A Git worktree alone does not isolate a shell. Shared refs, Git metadata, engine state, verifier configuration and the evidence store stay controller-owned. Keep credentials out of workers and their child commands; if inference needs credentials, keep them on the adapter side. Limit network access and disable unneeded tools. Candidate tests also run within the boundary: changed code can execute during a check. Reviewers get enforced read-only inspection or a tool-free evidence packet, not an unrestricted shell.
 
-The adapter needs only `build(workspace, prompt, deadline, cancellation, onEvent) -> outcome`. Stream tool activity and usage to the controller; on completion or cancellation stop the process tree. The controller reads the actual tracked and untracked changes, rejects changes outside policy, and runs its own checks. Prove the boundary with a fixture that reads a source file, observes a failing test, edits and reruns it, and cannot edit a sibling checkout, the ledger, or test policy. A tool-less executor can help with a fixture or a tiny edit; it is not proof of this milestone.
+The adapter needs only `build(workspace, prompt, deadline, cancellation, onEvent) -> outcome`. Stream activity and usage to the controller and stop the process tree at completion or cancellation. The controller reads the actual tracked and untracked changes, enforces policy, runs checks and stores their captured output. In throwaway repos, make a builder and a candidate check try to overwrite a sibling file, target ref, ledger, verifier settings and sealed gate evidence; submit equivalent requests through the reviewer's tools. Assert denial and unchanged file digests and ref before promotion. Add a harmless marker to raw gate output: it must be readable by the authorized proof reader, denied to an unrelated repo, and absent from exported status. A tool-less executor can help with a fixture; it is not proof of tool use.
 
 ### Layer 1: Deterministic Gates & Executable Guardrails
 
@@ -112,11 +145,11 @@ The orchestrator itself executes every gate command inside the candidate workspa
 
 ### Layer 2: Fail-Closed Fresh-Context Review, Model Routing & Backtesting
 
-- **Strict Isolation:** Spawn a fresh reviewer session with zero builder chat history and file-write permissions refused. Provide only three inputs: (1) the exact content-hashed goal contract, (2) the candidate diff with read-only workspace inspection, and (3) verbatim raw gate evidence.
+- **Strict Isolation:** Spawn a fresh reviewer without builder chat history. Provide the exact contract, candidate diff and authorized raw gate evidence, plus surrounding code through read-only inspection if needed.
 - **Fail-Closed Verdict Parsing:** Any reviewer crash, timeout, tool failure, or malformed structured verdict is deterministically treated as a rejection, never an approval.
 - **Bounded Blocking Criteria:** Reviewers block only on contract violations, real defects, safety issues, or missing verification rather than endless stylistic nitpicks, and review rounds are capped before escalating cleanly.
 - **Role & Content-Kind Model Routing Interface:** Configure independent profiles for `code`, `prose`, `review`, `planner`, and blind `judge` (using goal content kind to route prose vs. code), each specifying model, optional reasoning effort, and ordered cross-provider fallbacks. Record the exact model and effort used in attempt evidence, and keep routing as operational config rather than hardcoding vendor IDs in core code.
-- **Reviewer Backtest Corpus:** Maintain a versioned, sealed corpus of human-labeled real commits (valid changes alongside real defects, contract misses, and weakened tests). Run an automated backtest command inside disposable repositories without exposing human labels to the grader whenever changing reviewer prompts, models, or reasoning effort.
+- **Reviewer backtest:** Have a human pick and label a few passing and failing changes: include a valid change, a defect, a contract miss and weakened verification. Store versioned labels separately from the contract, diff and check evidence sent to the reviewer. Run in disposable repos and compare missed defects and false rejections separately to a human-approved baseline before changing the reviewer prompt, model or effort. The credential-free fixture tests verdict handling, not reviewer quality.
 
 ### Layer 3: Path-Scoped Policy, Transactional Landing & Post-Land Hooks
 
@@ -133,7 +166,7 @@ The orchestrator itself executes every gate command inside the candidate workspa
 When the target tip fails health checks (due to a flake, async suite, concurrent interaction, or external push):
 
 1. Inspect the history after the last verified ancestor. Only consider recognized engine-owned landings; never revert a human commit or a human-owned PR delivery. If you cannot establish which commits you own, open a repair goal instead of expanding the rollback.
-2. In an isolated workspace, probe newest-first by reverting candidate engine commits until health checks turn green to identify the exact culprit.
+2. In an isolated workspace, undo eligible engine changes newest-first until health checks turn green. Re-test to narrow down what actually had to be removed.
 3. Restore newer innocent changes one at a time, verifying each. Publish the repair by compare-and-swap; on a shared Git branch publish forward repair commits, never a forced history rewrite.
 4. Charge only changes that the verified repair actually removed. Document when interacting changes could not be separated instead of claiming a single proven culprit. Attach the failing evidence and requeue the removed contracts within their retry budgets.
 5. If undoing eligible engine changes cannot restore health, treat in-flight work as `unverified-base` (no retry charge), open a repair goal, and run only repair work until the tip is healthy. Do not guess who broke it.
@@ -151,10 +184,20 @@ When the target tip fails health checks (due to a flake, async suite, concurrent
 ### Stuckness Classification & Retry Ladder
 
 - **Stalled vs. Livelock:** Distinguish silent stalls (no output, no diff) from livelock (active token/tool output with zero file diff across a sustained window) and abort both early.
-- **Record what happens next:** Start with `ready -> running -> landed | awaiting-approval | cooling-down | needs-human`. A stale contract or lease discards the attempt, not the current goal. An approval, retry deadline, budget refill or dependency change brings eligible work back to `ready`. Record `{ kind, detail, evidenceRef, retryAt }` for a failed attempt; the controller decides the transition, not the model.
-- **Charge only failures attributable to the work:** Timeouts, stalls, bad diffs, failing checks on a healthy base, and blocking review findings spend the goal's retry allowance. Network or provider outages, exhausted operational budgets, supersession, lost leases, shutdown, and an unverified base do not. Unknown provider errors must not be treated as confirmed outages indefinitely. Park with a wake condition or show the operator what needs attention.
 - **Retry Ladder:** Rotate strategies across retries (`direct` -> `diagnose` -> `alternative`), passing concise raw evidence forward, narrowing scope, or rotating fallback profiles.
 - **Oscillation & File-Reversal Guard:** Hash candidate diffs and normalized failure signatures across attempts; detect `A -> B -> A` cycles or repeated no-progress requeues and stop thrashing immediately.
+
+**Example outcomes:** A `ready` goal becomes `running`, then lands, parks, returns to `ready`, or enters `needs-human`. Record the outcome and an evidence reference. Parked work releases its slot; the scheduler can advance other eligible goals.
+
+| What happened | What happens next | Charge a code retry? |
+| --- | --- | --- |
+| Candidate fails on a verified base, stalls, or gets a blocking review finding | Retry with evidence at a bounded deadline, or enter `needs-human` when retries run out | Yes |
+| Confirmed network outage or unverified base | Park with bounded backoff; wake at the retry or health-check deadline. If the tip is broken, run only repair work until healthy | No |
+| Contract superseded or worker fenced out | Abort the superseded attempt and schedule the new version if eligible. A fenced worker stops and leaves ownership to the current holder | No |
+| Engine interrupted or approval required | Reconcile on restart, or park until the matching approval decision arrives. Revalidate before landing | No |
+| Allowance exhausted | Scheduler waits for window refill or eligible fallback; no new model attempt starts without admission | No |
+
+Unknown provider errors must not keep a goal parked as a presumed outage indefinitely.
 
 ### Native Self-Stewardship (Replacing Manual Babysitting)
 

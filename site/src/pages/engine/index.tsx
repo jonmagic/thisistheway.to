@@ -61,13 +61,27 @@ export function EngineIndex() {
         <ol>
           <li><strong>Land one contract locally.</strong> Use real Git and checks with fixture agents. Prove a passing goal lands exactly once, a bad verdict never lands, and a crash or ledger wipe does not repeat the landing. Expose <code>run</code>, <code>status</code>, and a credential-free <code>selfcheck</code>.</li>
           <li><strong>Replace the fixture with <a href="/engine/verification-and-landing#builder-tools">a tool-using builder</a>.</strong> Prove it can read, edit and test inside its workspace but cannot write outside it, change verification policy, or leave child processes running. Land one real change to the engine through its normal entry point and independent review.</li>
-          <li><strong>Keep one repository moving.</strong> Prove the planner advances the approved ambition after the seed queue drains, an unrelated goal advances while another is parked, and a regression charges only its culprit. Restart mid-run and show what wakes next. Pass the single-repo paths in proof rows 1–7 before handing off.</li>
+          <li><strong>Keep one repository moving.</strong> Prove the planner advances the approved ambition after the seed queue drains and unrelated work advances around parked goals. Inject an engine regression and a broken tip with no safe rollback; prove culprit-only charging in the first case and repair-only admission in the second. Restart mid-run and show what wakes next. Pass the single-repo paths in proof rows 1–7 before handing off.</li>
           <li><strong>Run on a second repository and with a peer.</strong> Use the same executable with independent target config, checks and state. Prove one landing in a peer race, safe sync, and current consumer artifacts (proof row 8). A language port is not a second-repo proof.</li>
           <li><strong>Operate and finish.</strong> Add resumable events, bounded operator views, discovery and fleet supervision. Prove status stays responsive, upgrades fail closed, and the engine meets the <a href="/engine/fleet-and-proof#readiness">final readiness bar</a>.</li>
         </ol>
         <h3>Hand Off the Work, Not the Authority</h3>
         <p>A self-hosted landing is not handoff. After step 3, give the operator the verified commit, run, status, drain and selfcheck commands, evidence locations, and known limits. If authorized, the engine continues steps 4–5 under the same approved ambition. If it cannot safely run the next step, keep the bootstrap agent in charge of that step.</p>
-        <p>Keep the current milestone, proof result and remaining gaps in version control. Seed one small goal for the next missing proof; let the planner propose the next step. Do not let a worker replace or restart its running engine. Stop when the readiness proofs pass and the ambition is satisfied. Changing the language, target, providers or direction requires approval; a blocker is not a reason to change scope.</p>
+        <p>Record the operator-approved objective, current milestone, exit proof and remaining gaps in version control. Seed one small goal for the next missing proof; let the planner propose the next step. Do not let a worker replace or restart its running engine. Stop when the readiness proofs pass and the ambition is satisfied. Changing the language, target, providers or direction requires approval; a blocker is not a reason to change scope.</p>
+      </Section>
+
+      <Section id="first-run">
+        <h2>First Run: A Local Fixture</h2>
+        <p>Here is one possible <code>engine.json</code>. Read settings from a trusted source, not a candidate's working tree. In this example <code>./check</code> asserts that <code>greet</code> returns <code>hello</code>, <code>./health</code> also tests an unchanged behavior, and <code>./metric</code> emits 0 before the fix and 1 after.</p>
+        <pre><code>{`{
+  "branch": "engine-demo",
+  "checks": ["./check"],
+  "healthChecks": ["./health"],
+  "protectedPaths": ["engine.json", "goals/**", "check", "health", "metric"],
+  "limits": { "attemptSeconds": 60, "maxAttempts": 3 },
+  "models": { "build": "fixture-builder", "review": "fixture-reviewer" }
+}`}</code></pre>
+        <p>Run <code>engine selfcheck</code> without credentials or network. Use throwaway repos with <a href="/engine/state-and-contracts#contract-example">the greet contract</a> and fixture providers through the real loop. Exit zero only if acceptance advances the ref once, a malformed verdict leaves it unchanged, and replay after deleting the ledger skips landed work without rebuilding it. Example status: <code>greet landed; evidence runs/a1/</code> or <code>greet rejected: malformed verdict; evidence runs/a2/</code>. Authorized readers can inspect the contract, diff, check output and verdict in those runs.</p>
       </Section>
 
       <Section id="core-ethos">
@@ -119,7 +133,7 @@ export function EngineIndex() {
       <Section id="architecture">
         <h2>How the Engine Runs</h2>
         <p>
-          The engine is a boring deterministic core surrounded by pluggable interfaces and adapters. Durable intent and landing provenance survive any local wipe, a reconstructible local ledger arbitrates active leases and rolling budgets, and fresh agent sessions execute inside isolated workspaces. Broad direction flows through just-in-time decomposition, tiered admission, native self-stewardship, and stagnation-gated ambition discovery so bounded work compounds autonomously while high-risk boundaries pause cleanly for human judgment.
+          The controller owns scheduling, leases, budgets and promotion. Intent and landing history are durable, but a wiped ledger loses operational state. Disposable builder sessions execute small contracts inside isolated workspaces; the planner proposes the next steps under the approved ambition.
         </p>
 
         <OverviewArchitectureDiagram />
