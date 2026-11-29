@@ -125,8 +125,8 @@ export function FleetAndProofPage() {
             </tr>
             <tr>
               <td><strong>Contracts &amp; Fencing</strong></td>
-              <td>Edit behavior or priority, or delete an active goal; submit writes and landings with an expired fencing token</td>
-              <td>Deletion frees the slot; behavioral edits supersede old work and feedback; priority edits preserve healthy work; stale token rejected</td>
+              <td>Edit behavior or priority, or delete an active goal; submit writes and promotions with a stale fence and, after a wipe, with the old generation but the current numeric fence</td>
+              <td>Deletion frees the slot; behavioral edits supersede old work and feedback; priority edits preserve healthy work; both stale tuples are rejected atomically without changing ledger or ref</td>
             </tr>
             <tr>
               <td><strong>Fail-Closed Verification</strong></td>
@@ -135,8 +135,8 @@ export function FleetAndProofPage() {
             </tr>
             <tr>
               <td><strong>Landing &amp; Rollback</strong></td>
-              <td>Advance tip or change trusted policy during verification; touch mixed-policy paths; land a broken engine change then an innocent one after a human commit</td>
-              <td>Current strictest policy wins; conflict retries are bounded; promoted SHA equals the checked SHA; only removed engine work is charged</td>
+              <td>Advance tip or change trusted policy during verification; touch mixed-policy paths; cause a rebase conflict and attempt an unauthorized reversal; land a broken engine change then an innocent one after a human commit</td>
+              <td>Current strictest policy wins; rebase conflict charges a retry with bounded backoff; unauthorized reversal blocks promotion and immediately goes to <code>needs-human</code>; promoted SHA equals the checked SHA; rollback charges only removed engine work</td>
             </tr>
             <tr>
               <td><strong>Stuckness &amp; Flakes</strong></td>

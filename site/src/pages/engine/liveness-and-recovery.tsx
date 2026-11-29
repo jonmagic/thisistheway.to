@@ -42,7 +42,7 @@ export function LivenessAndRecoveryPage() {
           <thead><tr><th>Attempt outcome or scheduler event</th><th>Next task state and wake</th><th>Charge a code retry?</th></tr></thead>
           <tbody>
             <tr><td>Promotion succeeds</td><td><code>landed</code></td><td>No</td></tr>
-            <tr><td>Unsuccessful worker or candidate outcome unless an exception below applies: no change, worker crash, unexplained lease expiry, unknown provider error, negative/invalid review, prohibited diff (including protected paths), check/docs/metric failure on a verified base, or rebase conflict</td><td><code>waiting</code> with bounded backoff, then reevaluate at the deadline; <code>needs-human</code> when retries end</td><td>Yes</td></tr>
+            <tr><td>Unsuccessful worker or candidate outcome unless an exception below applies: no change, worker crash, unexplained lease expiry, unknown provider error, negative/invalid review, unauthorized protected-path diff, check/docs/metric failure on a verified base, or rebase conflict</td><td><code>waiting</code> with bounded backoff, then reevaluate at the deadline; <code>needs-human</code> when retries end</td><td>Yes</td></tr>
             <tr><td>Confirmed outage (including review) or unverified base</td><td><code>waiting</code> with bounded backoff until retry or health recheck; only repair work may run on a known broken tip</td><td>No</td></tr>
             <tr><td>Superseded, fenced, or confirmed controller/host interruption</td><td>Abort stale work and reevaluate the new contract. A fenced worker stops without changing ownership. After confirmed interruption, reconcile on restart, then reevaluate</td><td>No</td></tr>
             <tr><td>Unauthorized reversal or confirmed loss of containment</td><td>No promotion; immediate <code>needs-human</code>. On containment loss, stop affected execution, quarantine the runner and alert the operator</td><td>No automatic retry</td></tr>
@@ -51,6 +51,9 @@ export function LivenessAndRecoveryPage() {
             <tr><td>Allowance, prerequisites, pause/drain or worker capacity blocks dispatch</td><td><code>waiting</code> for refill or authorized fallback, dependency change, resume, or slot release; reevaluate eligibility on each event</td><td>No</td></tr>
           </tbody>
         </table>
+        <p>
+          An outage or interruption is confirmed only by controller, adapter, or supervisor evidence tied to the request or lease window (such as a classified infrastructure failure or a recorded host shutdown). Model or worker claims and elapsed time alone do not qualify. Record the reason and supporting evidence in existing attempt diagnostics. Unexpected successful access or mutation outside the boundary, or credential exposure, can establish containment loss; a denied operation is evidence the boundary held, not a breach. Quarantine stops execution and admission on that runner until the boundary is repaired and re-proved.
+        </p>
 
         <div class="ce-grid-2">
           <div class="ce-card">

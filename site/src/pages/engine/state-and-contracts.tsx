@@ -93,7 +93,7 @@ Landing: { goalId: "greet", contractHash: H, attemptId: "a1", ambitionId: "boots
           <div class="ce-card">
             <h3 class="ce-card-title">Rebuilding from scratch after a wipe</h3>
             <p>
-              Fold only trusted controller-authored records reachable in target history. <code>{'Rollback-Of: <landing-sha>'}</code> removes that exact landing, not every landing for its contract. Requeue still-current eligible work with no live landing. History cannot recover live leases, approvals, other retry history or provider spend. Fence out old workers, invalidate unsupported approvals, and recover usage or wait out the budget window before model admission.
+              Fold only trusted landing and rollback records reachable in target history. Either explicitly trust repository-authorized writers not to forge reserved controller records or use an adapter that authenticates those records independently; Git author and trailer text do not authenticate them. Only an explicit trusted <code>{'Rollback-Of: <landing-sha>'}</code> reconstructs a rollback charge and removes that exact landing, not every landing for the contract. Requeue still-current eligible work with no live landing. History cannot recover live leases, approvals, other retry history or provider spend. Invalidate unsupported approvals and recover usage from durable records or wait out the budget window before model admission.
             </p>
           </div>
         </div>
@@ -148,7 +148,7 @@ Landing: { goalId: "greet", contractHash: H, attemptId: "a1", ambitionId: "boots
 
         <h3>Monotonic Fencing Tokens</h3>
         <p>
-          Give every lease acquisition a strictly increasing integer (token 41 for Attempt 1, token 42 for Attempt 2). Every ledger update and landing step must prove its token is still the highest issued for that goal so a waking, expired worker cannot apply late stale writes.
+          Issue a strictly increasing per-goal integer fence on each lease acquisition within a ledger generation. At every attempt mutation and promotion, compare the attempt's <code>(ledger generation, per-goal fence)</code> against the authoritative current tuple in the same transaction or promotion critical section. Reject a mismatch atomically, even when the numeric fences match. Initialize a fresh, never-reused generation after a wipe, before accepting attempt operations.
         </p>
 
         <aside class="ce-info-box">
