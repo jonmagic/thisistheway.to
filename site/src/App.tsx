@@ -6,6 +6,7 @@ import { AIPrimitives } from "@/pages/ai/primitives";
 import { AIMissTaxonomy } from "@/pages/ai/miss-taxonomy";
 import { AIGraduation } from "@/pages/ai/graduation";
 import { EngineIndex } from "@/pages/engine/index";
+import { EngineBuildPage } from "@/pages/engine/build";
 import { StateAndContractsPage } from "@/pages/engine/state-and-contracts";
 import { VerificationAndLandingPage } from "@/pages/engine/verification-and-landing";
 import { LivenessAndRecoveryPage } from "@/pages/engine/liveness-and-recovery";
@@ -24,6 +25,7 @@ export function App() {
         <Route path="/ai/miss-taxonomy" component={AIMissTaxonomy} />
         <Route path="/ai/graduation" component={AIGraduation} />
         <Route path="/engine" component={EngineIndex} />
+        <Route path="/engine/build" component={EngineBuildPage} />
         <Route path="/engine/state-and-contracts" component={StateAndContractsPage} />
         <Route path="/engine/verification-and-landing" component={VerificationAndLandingPage} />
         <Route path="/engine/liveness-and-recovery" component={LivenessAndRecoveryPage} />

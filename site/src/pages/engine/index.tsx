@@ -51,56 +51,7 @@ export function EngineIndex() {
           <strong>Making an AI system more autonomous requires making the loop around it less magical and more boring.</strong> Coding agents excel at reading a codebase, implementing a focused change, and diagnosing a failing test. They are unreliable as their own scheduler, lock manager, process supervisor, or sole judge of their own work. Deterministic code owns the loop, budgets, leases, and hard checks, while judging intent belongs to a fresh-context independent reviewer or a human.
         </p>
         <p>
-          This guide defines the core primitives, pluggable interfaces, and adversarial proof obligations of a continuous software engine without tying you to a single language, model vendor, database, or host. Scan this overview to grasp the whole machine, follow the build order below so each layer is proven before you add the next, and work through the six chapters to understand what breaks in multi-day unattended runs.
-        </p>
-      </Section>
-
-      <Section id="build-order">
-        <h2>Build in This Order</h2>
-        <p>
-          Trying to build the planner, multi-repo sync, and fleet supervision on day one hides basic bugs in landing and crash recovery. Keep the requested language, and keep the requested target if one was specified. If no target repository was named, start with the disposable local fixture and the engine’s own repository for self-hosting, and use other targets only with explicit authorization. Store the engine source repo, target branch, authorized providers and limits, and check commands as separate settings, and stay in disposable local repositories until you have permission to use a real target, credentials, or remote.
-        </p>
-        <ol>
-          <li>
-            <strong>Land one contract locally.</strong> Start with fixture builder and reviewer adapters running against real Git and real checks. Prove a passing goal lands once, a bad verdict never advances the branch, and a crash or ledger wipe does not repeat the landing. Expose <code>run</code>, <code>status</code>, and a credential-free <code>selfcheck</code>.
-          </li>
-          <li>
-            <strong>Replace the fixture with <a href="/engine/verification-and-landing#builder-tools">a tool-using builder</a>.</strong> Prove the builder can read, edit, and run tests inside its workspace, and that it cannot write outside that boundary, alter verification policy, or leave child processes running. Land one real change to the engine through its normal entry point and independent review.
-          </li>
-          <li>
-            <strong>Keep one repository moving.</strong> Add the durable scheduler, bounded planner, approval parking, recovery, and budgets. Prove the planner advances the approved ambition after the seed queue drains and that unrelated work keeps moving around parked goals. Inject an engine regression and a broken tip with no safe rollback, proving culprit-only charging in the first case and repair-only admission in the second. Restart mid-run and show what wakes next. Pass the single-repo paths in proof rows 1–7 before handing off.
-          </li>
-          <li>
-            <strong>Run on a second repository and with a peer.</strong> Point the same executable at a second repository with its own config, checks, and state. Prove a peer race produces one landing, sync preserves human work, and consumer artifacts stay current (proof row 8). A language port does not count as a second-repo proof.
-          </li>
-          <li>
-            <strong>Operate and finish.</strong> Add resumable events, bounded operator views, discovery, and fleet supervision. Prove status stays responsive through stalled probes, upgrades fail closed, and the engine meets the <a href="/engine/fleet-and-proof#readiness">final readiness bar</a>.
-          </li>
-        </ol>
-        <h3>Hand Off the Work, Not the Authority</h3>
-        <p>
-          Landing one self-hosted change is an early proof, not handoff. Wait until step 3 passes, including the human-approved reviewer quality baseline. When you hand off, give the operator the verified commit, the <code>run</code>, <code>status</code>, <code>drain</code>, and <code>selfcheck</code> commands, where evidence lives, and any known limits. If authorized, the engine can continue steps 4–5 under the same ambition. If a proof is missing, hold off on handoff and keep unrelated authorized bootstrap work moving.
-        </p>
-        <p>
-          Keep the operator-approved objective, current milestone, exit proof, and remaining gaps in version control. Seed one small goal for the next missing proof and let the planner propose the next step when the queue drains. Never let a worker replace or restart its own running engine, and stop once the readiness proofs pass and the ambition is satisfied. Changing the language, target, providers, or direction always requires human approval, and hitting a blocker is never a reason to change scope.
-        </p>
-      </Section>
-
-      <Section id="first-run">
-        <h2>First Run: A Local Fixture</h2>
-        <p>
-          Before spending tokens or touching a real branch, prove the core loop against a tiny local repo with no credentials or network access. Below is one possible <code>engine.json</code> (always read settings from a trusted source, never from a candidate’s working tree). Have your implementation agent write and commit four executable fixture files on <code>engine-demo</code> since the guide does not ship them: <code>greet</code> prints <code>bye</code> with no arguments and <code>version</code> with any argument, <code>check</code> fails unless <code>./greet</code> prints <code>hello</code>, <code>health</code> asserts <code>./greet --version</code> prints <code>version</code> and passes on the seed, and <code>metric</code> prints 1 if <code>./check</code> succeeds or 0 otherwise while exiting zero either way. The fixture builder changes only the no-argument output.
-        </p>
-        <pre><code>{`{
-  "branch": "engine-demo",
-  "checks": ["./check"],
-  "healthChecks": ["./health"],
-  "protectedPaths": ["engine.json", "goals/**", "check", "health", "metric"],
-  "limits": { "attemptSeconds": 60, "maxAttempts": 3 },
-  "models": { "code": "fixture-builder", "review": "fixture-reviewer" }
-}`}</code></pre>
-        <p>
-          Run <code>engine selfcheck</code> with credentials unset and network off. It creates throwaway repos with <a href="/engine/state-and-contracts#contract-example">the greet contract</a>, verifies that <code>check</code> initially fails, and runs fixture providers through the real loop. Exit zero only if a valid accept advances the ref once, an incomplete verdict (<code>{'{"accept":true}'}</code>) leaves the ref unchanged, and both a crash after ref advance before ledger update and a ledger wipe replay without rebuilding or landing again. Example status lines look like <code>greet landed; evidence runs/a1/</code> or <code>greet rejected: malformed verdict; evidence runs/a2/</code>, and authorized readers can inspect those runs directly. This fixture proves the basic loop works, and it is not a substitute for the live tool-use or readiness proofs.
+          This guide explains how the pieces fit together and what can go wrong when the engine runs unattended. The six chapters cover the design and how to test it, without tying you to a language, model vendor, database, or host.
         </p>
       </Section>
 
@@ -260,7 +211,7 @@ export function EngineIndex() {
       <Section id="primitives">
         <h2>The Six Core Primitives</h2>
         <p>
-          Build these six primitives in order. Each chapter explains the mental model, calls out the pluggable interfaces and concrete failure modes learned from multi-day unattended operation, and ends with adversarial verification criteria.
+          Each chapter explains one part of the engine, where it can fail, and how to test it. If you’re ready to build, follow the <a id="build-order" href="/engine/build#build-order">build order</a> and start with the <a id="first-run" href="/engine/build#first-run">local fixture</a>.
         </p>
 
         <ol class="ce-chapter-cards">
