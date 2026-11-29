@@ -3,7 +3,7 @@
 > Build an engine that keeps a repository moving with coding agents and verifies every change before it lands.
 
 - Give an agent [llms-full.txt](https://thisistheway.to/engine/llms-full.txt) and say “Build an engine in LANGUAGE for REPO.” Start with the local fixture and ask for each milestone's exit proof. The guide defines the proofs; it does not claim an engine already passed them.
-- [Build order and handoff](https://thisistheway.to/engine#build-order): Land one contract; prove real builder tools; keep one repo moving; run on a second repo and with a peer; prove fleet operation. A self-hosted landing is not handoff. After the single-repo proofs, continue remaining milestones under the same approved ambition. New direction requires human approval.
+- [Build order and handoff](https://thisistheway.to/engine#build-order): Land one contract; prove real builder tools; keep one repo moving; run on a second repo and with a peer; prove fleet operation. A self-hosted landing is not handoff: the single-repo proofs and human-approved reviewer quality baseline must pass. Continue under the approved ambition; new direction requires human approval.
 - [First run](https://thisistheway.to/engine#first-run) and [contract example](https://thisistheway.to/engine/state-and-contracts#contract-example): Try a credential-free fixture and check the versioned hash vector, landing record and evidence.
 - Companion story: [Building a Continuous Software Engine the Hard Way](https://jonmagic.com/posts/building-a-continuous-software-engine-the-hard-way/)
 

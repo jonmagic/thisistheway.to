@@ -42,9 +42,11 @@ export function LivenessAndRecoveryPage() {
           <thead><tr><th>Attempt outcome or scheduler event</th><th>Next task state and wake</th><th>Charge a code retry?</th></tr></thead>
           <tbody>
             <tr><td>Promotion succeeds</td><td><code>landed</code></td><td>No</td></tr>
-            <tr><td>No change, stall, timeout, bad diff, failing check on a verified base, or negative/invalid review</td><td><code>waiting</code> until bounded retry deadline, then reevaluate; <code>needs-human</code> when retries end</td><td>Yes</td></tr>
-            <tr><td>Confirmed outage (including review) or unverified base</td><td><code>waiting</code> until retry or health recheck; only repair work may run on a known broken tip</td><td>No</td></tr>
-            <tr><td>Superseded, fenced, interrupted</td><td>Abort and reevaluate the new contract; a fenced worker stops without changing the current holder's task; on interruption reevaluate after restart reconciliation</td><td>No</td></tr>
+            <tr><td>Unsuccessful worker or candidate outcome unless an exception below applies: no change, worker crash, unexplained lease expiry, unknown provider error, negative/invalid review, prohibited diff (including protected paths), check/docs/metric failure on a verified base, or rebase conflict</td><td><code>waiting</code> with bounded backoff, then reevaluate at the deadline; <code>needs-human</code> when retries end</td><td>Yes</td></tr>
+            <tr><td>Confirmed outage (including review) or unverified base</td><td><code>waiting</code> with bounded backoff until retry or health recheck; only repair work may run on a known broken tip</td><td>No</td></tr>
+            <tr><td>Superseded, fenced, or confirmed controller/host interruption</td><td>Abort stale work and reevaluate the new contract. A fenced worker stops without changing ownership. After confirmed interruption, reconcile on restart, then reevaluate</td><td>No</td></tr>
+            <tr><td>Unauthorized reversal or confirmed loss of containment</td><td>No promotion; immediate <code>needs-human</code>. On containment loss, stop affected execution, quarantine the runner and alert the operator</td><td>No automatic retry</td></tr>
+            <tr><td>Verified rollback removes a live engine landing</td><td>Requeue still-current eligible work within its retry budget; exhausted work goes to <code>needs-human</code></td><td>Once per removed landing SHA</td></tr>
             <tr><td>Human approval or optional PR delivery required</td><td><code>waiting</code> for a matching decision or confirmed merge. Approval makes the parked candidate eligible for revalidation, not another build; confirmed delivery reconciles to <code>landed</code>; rejection goes to <code>needs-human</code></td><td>No</td></tr>
             <tr><td>Allowance, prerequisites, pause/drain or worker capacity blocks dispatch</td><td><code>waiting</code> for refill or authorized fallback, dependency change, resume, or slot release; reevaluate eligibility on each event</td><td>No</td></tr>
           </tbody>
@@ -60,7 +62,7 @@ export function LivenessAndRecoveryPage() {
           <div class="ce-card">
             <h3 class="ce-card-title">Classify Before Parking</h3>
             <p>
-              Unknown provider errors are not presumed outages. An impossible dependency becomes <code>needs-human</code> with the blocker rather than waiting forever.
+              On expiry, reconcile any completed ref advance before charging an unexplained failure. The controller applies this once; the revoked worker never charges or requeues itself. An impossible dependency becomes <code>needs-human</code> with its blocker.
             </p>
           </div>
           <div class="ce-card">
@@ -129,7 +131,7 @@ export function LivenessAndRecoveryPage() {
         </p>
         <ol>
           <li>
-            <strong>One deterministic tick.</strong> Reconcile completed work, live contracts, ref history and expired leases. Consume cached probe results and start due probes with deadlines; do not await remote or status I/O on the dispatch path. Snapshot health, dependencies, slots, approvals, cooldowns, budgets and flags. In pure <code>nextAction(snapshot)</code>, handle due health or repair first, dispatch eligible work in stable order, otherwise plan if allowed or wait for a named event. Apply the result outside the function, rechecking ownership.
+            <strong>One deterministic tick.</strong> Reconcile completed work, current contracts, ref history and expired leases. Consume cached results and start due bounded probes and sync work if enabled; do not await remote or status I/O on the dispatch path. Snapshot health, dependencies, slots, approvals, cooldowns, budgets and flags. Pure <code>nextAction(snapshot)</code> schedules due health or repair first: verify unverified tips before normal dispatch or planning; known broken tips admit only repairs. Otherwise dispatch eligible work in stable order, plan if allowed, or wait for a named event. Apply the result outside the function, rechecking ownership.
           </li>
           <li>
             <strong>Reserve allowance before each call.</strong> Record provider, model, role and attempt with reported tokens or cost, turns, and host API calls as available. Workers on the same allowance share an admission counter or have separate allocations. Keep a conservative reservation or use an explicit call cap when usage is unavailable; a call cap is not a token limit. Use a per-session output or spending bound where available.

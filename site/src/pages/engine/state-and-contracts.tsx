@@ -69,7 +69,7 @@ export function StateAndContractsPage() {
         <p><code>version</code> is <code>engine-contract-v1</code>; <code>ambitionId</code>, <code>title</code>, <code>body</code> are strings. <code>scope</code> is an array of allowed repo-relative paths; <code>acceptance</code> and <code>nonGoals</code> are arrays of strings. Content kind is <code>code|prose</code>; approval is <code>none|human</code> at landing, separate from admission; executor is <code>agent|command</code>. <code>command</code> is a nonempty string for the command executor, <code>null</code> otherwise; <code>metric</code> is <code>null</code> or <code>[command, better]</code> with a nonempty command and <code>higher|lower</code> direction. Reject unknown values.</p>
         <pre><code>{'["engine-contract-v1","bootstrap","Return hello","Make greet return hello.",["greet"],["./check passes"],["No CLI changes"],"code","none","agent",null,["./metric","higher"]]'}</code></pre>
         <p>Hash canonical JSON (RFC 8785) as UTF-8 bytes with SHA-256, with no BOM or trailing newline. This line hashes to <code>41f2af5384943d176007d44cc3c4700d8b8ddb317d72484d23bfd44f9947eda9</code>. Below, <code>H</code> is <code>engine-contract-v1:</code> followed by that digest, and <code>B</code> is the recorded base commit. Changing the metric direction changes the digest; reprioritizing alone does not. Independent engines can choose another format. Peers sharing persisted state must use compatible encodings or explicitly migrate the hashes and their proof associations.</p>
-        <pre><code>{`Attempt: { id: "a1", target: "fixture:engine-demo", goalId: "greet", contractHash: H, baseSha: B, fence: "g1:1", phase: "review", evidenceRef: "runs/a1/" }
+        <pre><code>{`Attempt: { id: "a1", target: "fixture:engine-demo", goalId: "greet", contractHash: H, baseSha: B, generation: "g1", fence: 1, phase: "review", evidenceRef: "runs/a1/" }
 Landing: { goalId: "greet", contractHash: H, attemptId: "a1", ambitionId: "bootstrap" }`}</code></pre>
         <p>Write the landing record into history, for example as Git trailers. Identify completed work by the goal ID and contract hash in the target history, not by goal ID alone.</p>
       </Section>
@@ -93,7 +93,7 @@ Landing: { goalId: "greet", contractHash: H, attemptId: "a1", ambitionId: "boots
           <div class="ce-card">
             <h3 class="ce-card-title">Rebuilding from scratch after a wipe</h3>
             <p>
-              Fold trusted landing and engine rollback records in target history. A rollback names the exact landing SHA it removed. Requeue a still-current eligible contract with no live landing, even if an old commit carries its trailer. History cannot recover live leases, approvals, retries or spend. Fence out old workers, invalidate unsupported approvals, and recover usage or wait out the budget window before model admission.
+              Fold only trusted controller-authored records reachable in target history. <code>{'Rollback-Of: <landing-sha>'}</code> removes that exact landing, not every landing for its contract. Requeue still-current eligible work with no live landing. History cannot recover live leases, approvals, other retry history or provider spend. Fence out old workers, invalidate unsupported approvals, and recover usage or wait out the budget window before model admission.
             </p>
           </div>
         </div>

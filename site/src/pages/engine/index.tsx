@@ -67,22 +67,22 @@ export function EngineIndex() {
           <li><strong>Operate and finish.</strong> Add resumable events, bounded operator views, discovery and fleet supervision. Prove status stays responsive, upgrades fail closed, and the engine meets the <a href="/engine/fleet-and-proof#readiness">final readiness bar</a>.</li>
         </ol>
         <h3>Hand Off the Work, Not the Authority</h3>
-        <p>A self-hosted landing is not handoff. After step 3, give the operator the verified commit, run, status, drain and selfcheck commands, evidence locations, and known limits. If authorized, the engine continues steps 4–5 under the same approved ambition. If it cannot safely run the next step, keep the bootstrap agent in charge of that step.</p>
+        <p>A self-hosted landing is not handoff. Step 3 must pass, including the human-approved reviewer quality baseline. Give the operator the verified commit, run, status, drain and selfcheck commands, evidence locations, and known limits. If authorized, the engine continues steps 4–5 under the same ambition. If a proof is missing, do not hand off; keep unrelated authorized bootstrap work moving.</p>
         <p>Record the operator-approved objective, current milestone, exit proof and remaining gaps in version control. Seed one small goal for the next missing proof; let the planner propose the next step. Do not let a worker replace or restart its running engine. Stop when the readiness proofs pass and the ambition is satisfied. Changing the language, target, providers or direction requires approval; a blocker is not a reason to change scope.</p>
       </Section>
 
       <Section id="first-run">
         <h2>First Run: A Local Fixture</h2>
-        <p>Here is one possible <code>engine.json</code>. Read settings from a trusted source, not a candidate's working tree. Seed and commit four executable files on <code>engine-demo</code>: <code>greet</code> prints <code>bye</code> with no arguments, <code>version</code> with any argument; <code>check</code> fails unless <code>./greet</code> prints <code>hello</code>; <code>health</code> asserts <code>./greet --version</code> prints <code>version</code> and passes on the seed; <code>metric</code> prints 1 if <code>./check</code> succeeds, otherwise 0, and exits zero either way. The builder changes only the no-argument output.</p>
+        <p>Here is one possible <code>engine.json</code>. Read settings from a trusted source, not a candidate's working tree. Have your implementation agent write and commit four executable fixture files on <code>engine-demo</code>; the guide does not ship them. <code>greet</code> prints <code>bye</code> with no arguments, <code>version</code> with any argument; <code>check</code> fails unless <code>./greet</code> prints <code>hello</code>; <code>health</code> asserts <code>./greet --version</code> prints <code>version</code> and passes on the seed; <code>metric</code> prints 1 if <code>./check</code> succeeds, otherwise 0, and exits zero either way. The builder changes only the no-argument output.</p>
         <pre><code>{`{
   "branch": "engine-demo",
   "checks": ["./check"],
   "healthChecks": ["./health"],
   "protectedPaths": ["engine.json", "goals/**", "check", "health", "metric"],
   "limits": { "attemptSeconds": 60, "maxAttempts": 3 },
-  "models": { "build": "fixture-builder", "review": "fixture-reviewer" }
+  "models": { "code": "fixture-builder", "review": "fixture-reviewer" }
 }`}</code></pre>
-        <p>Run <code>engine selfcheck</code> without credentials or network. Use throwaway repos with <a href="/engine/state-and-contracts#contract-example">the greet contract</a> and verify <code>check</code> initially fails. Run fixture providers through the real loop. Exit zero only if a valid accept advances the ref once, an incomplete verdict (<code>{'{"accept":true}'}</code>) leaves it unchanged, and replay after deleting the ledger skips landed work without rebuilding it. Example status: <code>greet landed; evidence runs/a1/</code> or <code>greet rejected: malformed verdict; evidence runs/a2/</code>. Authorized readers can inspect those runs. This fixture is not the live tool-use or readiness proof.</p>
+        <p>Run <code>engine selfcheck</code> without credentials or network. Use throwaway repos with <a href="/engine/state-and-contracts#contract-example">the greet contract</a> and verify <code>check</code> initially fails. Run fixture providers through the real loop. Exit zero only if a valid accept advances the ref once, an incomplete verdict (<code>{'{"accept":true}'}</code>) leaves it unchanged, and both a crash after ref advance but before ledger update and a ledger wipe replay without rebuilding or landing again. Example status: <code>greet landed; evidence runs/a1/</code> or <code>greet rejected: malformed verdict; evidence runs/a2/</code>. Authorized readers can inspect those runs. This fixture is not the live tool-use or readiness proof.</p>
       </Section>
 
       <Section id="core-ethos">
@@ -125,7 +125,7 @@ export function EngineIndex() {
           <li>
             <div>
               <strong>Approachable, human-readable evidence and bounded attention.</strong>
-              Store raw command logs, diffs, review verdicts, and rollback reasons so an engineer can verify ground truth in thirty seconds, and cap human triage queues so the engine never dumps dozens of stale decisions on a person.
+              Give authorized readers a direct link to raw evidence; aim to make the source of a decision findable in thirty seconds. Cap the human triage queue.
             </div>
           </li>
         </ol>

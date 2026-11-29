@@ -80,7 +80,7 @@ export function VerificationAndLandingPage() {
           <li><strong>Raw gate evidence</strong> (which checks ran and their verbatim output, never the builder’s excuses).</li>
         </ol>
         <p>
-          <strong>Review parsing must fail closed.</strong> Accept one JSON object, either <code>{'{"accept":true,"reason":"Checks and scope agree"}'}</code> or <code>{'{"accept":false,"reason":"The check misses empty input"}'}</code>. Require exactly those keys, a boolean and a nonblank string. Reject duplicate keys, extra text, conflicting replies or wrong types. Bind the reply to its request and candidate. No valid accept means no promotion. A confirmed provider outage parks uncharged until a bounded retry; a negative or malformed verdict is not an outage. A crash or timeout cannot approve.
+          <strong>Review parsing must fail closed.</strong> Accept one JSON object, either <code>{'{"accept":true,"reason":"Checks and scope agree"}'}</code> or <code>{'{"accept":false,"reason":"The check misses empty input"}'}</code>. Require exactly those keys, a boolean and a nonblank string. Reject duplicate keys, extra text, conflicting replies or wrong types. Bind request and candidate identity in the controller's envelope, not in the verdict. No valid accept means no promotion. A confirmed provider outage parks uncharged until a bounded retry; a negative or malformed verdict is not an outage.
         </p>
 
         <aside class="ce-info-box">
@@ -114,7 +114,7 @@ export function VerificationAndLandingPage() {
         <ol>
           <li>Snapshot the tip and whether it is verified. Run slow commands outside the final promotion lock.</li>
           <li>Rebase if the tip moved, abort cleanly on conflict, and rerun gates and path policy. If the reviewed change itself changed, require a fresh verdict and any required human approval.</li>
-          <li>Stamp provenance and make the final candidate commit before health checks. Check it in a clean checkout, including <code>selfcheck</code> for the engine itself, and record the checked SHA. Under the lock, recheck contract hash, policy, fence and tip, then compare-and-swap from the checked base to that exact checked SHA. Do not amend after health. Retry races from a fresh snapshot within a bound.</li>
+          <li>Stamp provenance and make the final candidate commit before health checks. Record the SHA checked in a clean checkout. Under the lock, use the existing contract and fence checks and compare the live tip and trusted policy to those used for verification. If anything changed, do not promote: reverify under current policy, including any required review or approval, or supersede stale work. Otherwise compare-and-swap from the checked base to the checked SHA. Never amend after health. Bound integration retries.</li>
           <li>Record the verified tip in the ledger. Git and a separate ledger do not share a transaction. Reconcile from the ref and trailers on restart, and recheck health if the verified status is uncertain.</li>
         </ol>
 
@@ -138,7 +138,8 @@ export function VerificationAndLandingPage() {
         <ol>
           <li><strong>Only undo engine-owned work.</strong> Inspect landings after the last verified ancestor. Never revert a human commit or a human-owned PR delivery. If ownership is uncertain, open a repair goal instead.</li>
           <li><strong>Probe newest-first until healthy.</strong> In an isolated sandbox, undo eligible engine changes from newest to oldest until the health check passes. Re-test to narrow down what actually had to be removed.</li>
-          <li><strong>Spare innocent changes.</strong> Restore newer changes one at a time, checking health each time. Publish with compare-and-swap and never force-rewrite a shared branch. Charge only what the verified repair removed; record when interacting changes could not be separated.</li>
+          <li><strong>Spare innocent changes.</strong> Restore newer changes one at a time, verifying each. Stamp <code>{'Rollback-Of: <landing-sha>'}</code> once per removed landing on the final forward rollback commit before final health checks. Revalidate the live tip and trusted rollback policy, then compare-and-swap to the exact checked rollback SHA. Never force-rewrite a shared branch.</li>
+          <li><strong>Charge only removed landings.</strong> Charge once per removed landing SHA, including on replay. Attach evidence, requeue still-current work within its retry budget and escalate exhausted work. Record when interacting changes could not be separated.</li>
           <li><strong>Handle a broken tip without guessing.</strong> If undoing eligible engine changes cannot restore health, do not charge in-flight attempts. Open a repair goal and run only repair work until the tip is healthy.</li>
         </ol>
       </Section>
@@ -147,7 +148,7 @@ export function VerificationAndLandingPage() {
         <p class="ce-box-label">Invariants &amp; Adversarial Proof Checklist</p>
         <ul>
           <li>A builder that deletes a test, adds a skip marker, writes a hardcoded local path, or violates a doc ratchet is rejected deterministically before review runs.</li>
-          <li>An incomplete or conflicting verdict, negative verdict or confirmed outage never permits promotion. Only the confirmed outage parks uncharged; the backtest must meet the approved missed-defect and false-rejection limits.</li>
+          <li>An incomplete or conflicting verdict, negative verdict or confirmed outage never permits promotion. Among reviewer failures only the confirmed outage parks uncharged; the backtest must meet the approved missed-defect and false-rejection limits.</li>
           <li>A diff touching both an auto-land path and a human-gated path resolves to the strictest mode (human-gated), never silently landing.</li>
           <li>Injecting a broken engine commit followed by an innocent engine commit after a human commit triggers culprit-only rollback: only the culprit reverts and re-queues, the innocent commit survives, and the human commit is untouched.</li>
           <li>Land, roll back, wipe the ledger and restart: the still-current, eligible removed contract requeues, rather than being marked done from the old trailer. Post-land hooks also rerun after pull merges, rollbacks and verified manual updates.</li>

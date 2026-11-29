@@ -120,8 +120,8 @@ export function FleetAndProofPage() {
             </tr>
             <tr>
               <td><strong>Crash Failpoints</strong></td>
-              <td>Crash before commit or after ref advance but before ledger update. Land, roll back, wipe the ledger, and restart</td>
-              <td>No duplicate landings; still-current rolled-back work requeues; live work is skipped, and revoked attempts cannot resume</td>
+              <td>Crash before commit or after ref advance but before ledger update. Land, roll back with <code>Rollback-Of</code> stamped before health, wipe the ledger, and restart</td>
+              <td>No duplicate landings or rollback charges; still-current rolled-back work requeues within its budget; live work is skipped and revoked attempts cannot resume</td>
             </tr>
             <tr>
               <td><strong>Contracts &amp; Fencing</strong></td>
@@ -131,17 +131,17 @@ export function FleetAndProofPage() {
             <tr>
               <td><strong>Fail-Closed Verification</strong></td>
               <td>Weaken tests; crash or time out the reviewer; return <code>{'{"accept":true}'}</code> without a reason, conflicting verdicts, a valid rejection, or a confirmed review outage</td>
-              <td>Gates catch weakened tests; no promotion without a valid accept; only the confirmed outage parks uncharged; reviewer meets the human-approved missed-defect and false-rejection limits</td>
+              <td>Gates catch weakened tests; no promotion without a valid accept; only the confirmed outage parks uncharged among reviewer failures; reviewer meets the approved error limits</td>
             </tr>
             <tr>
               <td><strong>Landing &amp; Rollback</strong></td>
-              <td>Advance tip concurrently; touch paths with different policies; land a broken engine change then an innocent one after a human commit</td>
-              <td>Strictest policy wins; rebase conflict retries cleanly; promoted SHA equals the checked SHA; rollback charges only removed engine work</td>
+              <td>Advance tip or change trusted policy during verification; touch mixed-policy paths; land a broken engine change then an innocent one after a human commit</td>
+              <td>Current strictest policy wins; conflict retries are bounded; promoted SHA equals the checked SHA; only removed engine work is charged</td>
             </tr>
             <tr>
               <td><strong>Stuckness &amp; Flakes</strong></td>
-              <td>Inject livelock (output, zero diff), <code>A → B → A</code> oscillation, network drop, and one shared check failure across two unrelated goals</td>
-              <td>Livelock/oscillation abort early; network outage spends zero retries; shared flake triggers one repair and requeues blocked goals; triage stays bounded and read-only</td>
+              <td>Inject livelock, <code>A → B → A</code> oscillation, a worker crash, unexplained lease expiry, unknown provider error, confirmed host interruption/outage, and a shared check failure</td>
+              <td>Stuck work stops; unexplained failures charge and escalate within budget; confirmed interruption/outage is uncharged; one repair requeues affected tasks; triage stays bounded and read-only</td>
             </tr>
             <tr>
               <td><strong>Scheduler Liveness</strong></td>
