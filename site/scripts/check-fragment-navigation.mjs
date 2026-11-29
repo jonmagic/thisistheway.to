@@ -39,7 +39,7 @@ test("guide fragments and text links work in the browser", { timeout: 60_000 }, 
   }
   try {
     let endpoint;
-    for (let i = 0; i < 80 && !endpoint; i++) {
+    for (let i = 0; i < 300 && !endpoint; i++) {
       if (spawnError) throw spawnError;
       try {
         endpoint = await readFile(join(profile, "DevToolsActivePort"), "utf8");
