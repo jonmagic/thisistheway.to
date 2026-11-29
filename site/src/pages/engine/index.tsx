@@ -20,17 +20,6 @@ export function EngineIndex() {
         </p>
       </header>
 
-      <aside class="ce-info-box">
-        <p class="ce-box-label">Building With a Coding Agent</p>
-        <p>
-          Give an agent{" "}
-          <a href="/engine/llms-full.txt" onClick={(event) => event.stopPropagation()}>
-            llms-full.txt
-          </a>{" "}
-          and say “Build an engine in LANGUAGE.” (Name a target repository too if you already have one in mind.) Ask it to start with the local fixture and show each milestone’s exit proof before moving on. The guide defines the proofs to pass; it does not claim an engine already passed them.
-        </p>
-      </aside>
-
       <Section id="the-shift">
         <h2>From Prompting to Building an Engine</h2>
         <p>
@@ -289,7 +278,7 @@ export function EngineIndex() {
         <aside class="ce-info-box">
           <p class="ce-box-label">For Coding Agents</p>
           <p>
-            Giving this guide to an agent to build your own implementation? Point it at the complete single-file specification at{" "}
+            Give an agent{" "}
             <a href="/engine/llms-full.txt" onClick={(event) => event.stopPropagation()}>
               /engine/llms-full.txt
             </a>{" "}
@@ -297,7 +286,7 @@ export function EngineIndex() {
             <a href="/engine/llms.txt" onClick={(event) => event.stopPropagation()}>
               /engine/llms.txt
             </a>
-            ). The full file includes the build order, handoff criteria, operating contracts, and adversarial proof matrix.
+            ) and say “Build an engine in LANGUAGE.” Name a target repository if you have one in mind. Ask the agent to start with the local fixture and show that each milestone passes its required checks before moving on.
           </p>
         </aside>
 
