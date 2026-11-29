@@ -120,8 +120,8 @@ export function FleetAndProofPage() {
             </tr>
             <tr>
               <td><strong>Crash Failpoints</strong></td>
-              <td>Crash before commit or after ref advance but before ledger update. Land, roll back with <code>Rollback-Of</code> stamped before health, wipe the ledger, and restart</td>
-              <td>No duplicate landings or rollback charges; still-current rolled-back work requeues within its budget; live work is skipped and revoked attempts cannot resume</td>
+              <td>Crash before commit or after ref advance but before ledger update. Separately land then engine-roll back with <code>Rollback-Of</code> stamped before health, and land then human-revert without it. Wipe the ledger and restart in both cases</td>
+              <td>No duplicate landings or rollback charges; still-current engine-rolled-back work requeues within its budget; human-reverted work stays done with no requeue or rollback charge; live work is skipped and revoked attempts cannot resume</td>
             </tr>
             <tr>
               <td><strong>Contracts &amp; Fencing</strong></td>

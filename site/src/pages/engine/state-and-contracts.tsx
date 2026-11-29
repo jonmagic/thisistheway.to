@@ -95,6 +95,9 @@ Landing: { goalId: "greet", contractHash: H, attemptId: "a1", ambitionId: "boots
             <p>
               Fold only trusted landing and rollback records reachable in target history. Either explicitly trust repository-authorized writers not to forge reserved controller records or use an adapter that authenticates those records independently; Git author and trailer text do not authenticate them. Only an explicit trusted <code>{'Rollback-Of: <landing-sha>'}</code> reconstructs a rollback charge and removes that exact landing, not every landing for the contract. Requeue still-current eligible work with no live landing. History cannot recover live leases, approvals, other retry history or provider spend. Invalidate unsupported approvals and recover usage from durable records or wait out the budget window before model admission.
             </p>
+            <p>
+              <strong>A human revert is steering, not engine rollback.</strong> After a wipe, a human <code>git revert</code> without trusted <code>Rollback-Of</code> leaves the original landing live for replay purposes: the contract stays done, with no requeue or rollback charge. Do not infer rollback from the diff. If the change is still wanted, use a new or edited contract.
+            </p>
           </div>
         </div>
       </Section>
