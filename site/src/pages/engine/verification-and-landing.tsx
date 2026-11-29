@@ -28,6 +28,13 @@ export function VerificationAndLandingPage() {
         <VerificationFunnelDiagram />
       </Section>
 
+      <Section id="builder-tools">
+        <h2>Give Builders Tools, Not Control of the Engine</h2>
+        <p>Start one fresh coding session in the attempt workspace. Pass the contract, scope, repo instructions, check commands and relevant failure evidence. Give the builder search, read, edit and test tools. Ask it to leave changes in the workspace, not return a patch in chat.</p>
+        <p>A worktree alone does not isolate a shell. Use an OS sandbox or isolated worker with only the attempt tree writable, approved read-only inputs, and a restricted environment. Keep shared Git metadata, engine state and verification policy outside its write boundary. Keep inference credentials on the adapter side and keep push and deployment credentials out of worker and test processes. Disable unneeded tools and restrict network access. Candidate checks need isolation too: a test can run changed code.</p>
+        <p>Stream activity to the controller and stop the process tree on completion or cancellation. The controller reads the actual tracked and untracked changes, enforces policy and runs its own checks. Prove a fixture can read a file, see a test fail, edit and rerun it, but cannot change a sibling checkout, the ledger or check policy. Reviewers get read-only inspection or a tool-free evidence packet.</p>
+      </Section>
+
       <Section id="deterministic-gates">
         <h2>Layer 1: Deterministic Gates &amp; Executable Guardrails</h2>
         <p>
@@ -105,11 +112,10 @@ export function VerificationAndLandingPage() {
           For direct landings, treat promotion as a short critical section protected by a landing lock:
         </p>
         <ol>
-          <li>Snapshot one consistent view of the target branch tip and whether that tip is already verified, so concurrent landings never misclassify a genuine regression as an unverified base.</li>
-          <li>Re-verify the live contract hash and monotonic fencing token (Chapter 1).</li>
-          <li>Rebase the candidate commit onto live HEAD; abort cleanly on conflict and return the conflict to a fresh attempt rather than guessing inside the critical section.</li>
-          <li>Run the <strong>pre-landing health check</strong> on that exact rebased commit tree (for the engine’s own repository, include an end-to-end <code>selfcheck</code> smoke test).</li>
-          <li>Atomically advance the branch pointer with compare-and-swap only if health checks pass, stamping durable landing provenance in the same commit.</li>
+          <li>Snapshot the tip and whether it is verified. Run slow commands outside the final promotion lock.</li>
+          <li>Rebase if the tip moved, abort cleanly on conflict, and rerun gates and path policy. If the reviewed change itself changed, require a fresh verdict and any required human approval.</li>
+          <li>Run health checks on that exact candidate tree, including <code>selfcheck</code> for the engine itself. Stamp landing provenance in the commit. Under the lock, recheck contract hash, fence and tip, then advance the ref with compare-and-swap. Retry races from a fresh snapshot within a bound.</li>
+          <li>Record the verified tip in the ledger. Git and a separate ledger do not share a transaction. Reconcile from the ref and trailers on restart, and recheck health if the verified status is uncertain.</li>
         </ol>
 
         <h3>Crash-Resumable Post-Land Hooks &amp; Artifact Freshness</h3>
@@ -130,10 +136,10 @@ export function VerificationAndLandingPage() {
         <CulpritRollbackDiagram />
 
         <ol>
-          <li><strong>Stop at the human boundary.</strong> Walk backward from HEAD inspecting landing provenance. Stop immediately at any commit without engine provenance, and <strong>never revert a human commit</strong>.</li>
+          <li><strong>Only undo engine-owned work.</strong> Inspect landings after the last verified ancestor. Never revert a human commit or a human-owned PR delivery. If ownership is uncertain, open a repair goal instead.</li>
           <li><strong>Probe newest-first until healthy.</strong> In an isolated sandbox, revert candidate engine commits from newest to oldest until the health check passes. The commit whose removal restores health is the culprit.</li>
-          <li><strong>Replay and spare innocent commits.</strong> Cherry-pick newer innocent engine commits back on top of the healthy state, re-verify health, and advance the target branch cleanly. Only the culprit (and any later commit that directly conflicted with removing it) is charged a regression.</li>
-          <li><strong>Handle unverified external tips without blame.</strong> If reverting all recent engine commits still leaves the tip red (because a human or external commit broke the branch), do not burn retry budgets on innocent in-flight tasks; open a targeted repair goal and run only repair work until the tip is healthy again.</li>
+          <li><strong>Spare innocent changes.</strong> Restore newer changes one at a time, checking health each time. Publish with compare-and-swap and never force-rewrite a shared branch. Charge only what the verified repair removed; record when interacting changes could not be separated.</li>
+          <li><strong>Handle a broken tip without guessing.</strong> If undoing eligible engine changes cannot restore health, do not charge in-flight attempts. Open a repair goal and run only repair work until the tip is healthy.</li>
         </ol>
       </Section>
 

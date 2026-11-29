@@ -21,7 +21,7 @@ export const ENGINE_CHAPTERS = [
     fullTitle: "Independent Verification, Guardrails & Transactional Landing",
     shortLabel: "2. Verify",
     summary:
-      "Separate building from judging using deterministic gates, executable doc and portability ratchets, fail-closed fresh-context review calibrated by a sealed backtest corpus, path-scoped landing policies, post-land hooks, and culprit-only rollback.",
+      "Give builders real tools inside a confined workspace. Verify independently, land with compare-and-swap, and repair only the changes that broke the branch.",
   },
   {
     href: "/engine/liveness-and-recovery",
@@ -30,7 +30,7 @@ export const ENGINE_CHAPTERS = [
     fullTitle: "Never Getting Stuck: Watchdogs, Self-Stewardship & Liveness",
     shortLabel: "3. Liveness",
     summary:
-      "Eliminate hangs and manual babysitting with process-group watchdogs, clean-exit backstops, cross-task flake attribution, bounded pre-escalation triage, rolling budgets, and exhaustive finite-state scheduler liveness checks.",
+      "Stop stuck processes, retry with evidence, keep unrelated goals moving, and make every wait name what wakes it.",
   },
   {
     href: "/engine/ambition-and-steering",

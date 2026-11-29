@@ -39,7 +39,7 @@ export function StateAndContractsPage() {
           </li>
         </ul>
         <p>
-          Treat the <strong>content hash of the goal’s behavioral fields</strong> (title, body, approval policy, executor, verification command, and metric) as the immutable contract identifier for any running attempt. Exclude scheduling hints such as priority, dependency ordering, or retry budget from the hash so reprioritizing a queue never invalidates healthy in-flight work.
+          Hash a canonical encoding of the goal's behavioral fields: title, body, separately stored acceptance criteria, non-goals and content kind, approval policy, executor, check command, and metric. Exclude scheduling hints such as priority, dependency ordering, or retry budget. Store the goal ID, contract hash, target, base SHA, fence, phase and evidence reference on every attempt. Recognize completed work by the goal and its contract hash, not the goal ID alone.
         </p>
 
         <div class="ce-failure-box">
@@ -65,7 +65,7 @@ export function StateAndContractsPage() {
       <Section id="worktrees-and-trailers">
         <h2>Workspace Isolation &amp; Durable Landing Provenance</h2>
         <p>
-          Never let an autonomous agent edit a human’s primary checkout. Behind your <strong>Workspace Isolation interface</strong>, create a fresh sandbox at the current target commit for each attempt, link or mount read-only project dependencies so real builds and tests work, and delete the sandbox once the attempt lands or fails. Disposable Git worktrees are the simplest local adapter; ephemeral containers, microVMs, cloud sandboxes, or copy-on-write filesystem clones implement the same interface.
+          Never let a builder edit a human checkout. Start each attempt at the current target commit with read-only project dependencies, then discard the workspace when the attempt ends. A disposable Git worktree provides the starting tree, not the security boundary. Use an OS sandbox or isolated worker as described in <a href="/engine/verification-and-landing#builder-tools">the builder tools section</a>.
         </p>
         <p>
           Behind your <strong>Landing Provenance interface</strong>, attach an atomic provenance record to every landed change naming the goal ID, exact contract hash, attempt ID, and originating ambition or discovery hypothesis. The suggested default adapter is plain <code>Key: value</code> Git commit trailers on the target branch; teams using external release systems can implement the same interface with a durable deployment ledger keyed to commit SHAs.
@@ -81,7 +81,7 @@ export function StateAndContractsPage() {
           <div class="ce-card">
             <h3 class="ce-card-title">Rebuilding from scratch after a wipe</h3>
             <p>
-              Delete your entire local ledger and restart the engine. Scanning landing provenance on the target branch tells the orchestrator which goal contracts already shipped so it never re-runs finished work, and ambition attribution links landed outcomes back to the direction that proposed them.
+              After a ledger wipe, recover landed and reverted contracts from target-branch history. That history cannot recover live leases, approvals, retries or provider spend. Fence out old workers, invalidate unsupported approvals, and recover recorded usage or wait out the budget window before admitting more model work.
             </p>
           </div>
         </div>

@@ -31,8 +31,9 @@ export function AmbitionAndSteeringPage() {
           Large, complicated requirements fail coding agents when handed over as one giant goal, and fail teams when broken upfront into twenty speculative tickets that go stale after the first day of real implementation.
         </p>
         <p>
-          <strong>Just-in-time decomposition</strong> solves both by approving the broad objective once and expanding it only 1–2 small verifiable steps ahead. When ready goals run low, the orchestrator invokes a <strong>read-only decomposer</strong> (a planner session that cannot edit source code) to inspect the live repository, recent landings, friction telemetry, and read-only sibling references, then propose only the next 1–2 bounded goals.
+          When runnable work drains and the tip is healthy, a read-only planner can inspect the approved ambition, repository, recent landings and failure evidence. Ask for one or two proposals with acceptance checks, non-goals, dependencies and a reason the work advances the current milestone or fixes a recorded blocker. An empty proposal with a reason is valid. Validate each reply before writing any goal; save the proposal and decision as evidence.
         </p>
+        <p>For example, “land a ready goal while a different goal waits for approval” advances the approval-parking milestone. Prove it with a two-goal fixture, not a dashboard. If a proposal cannot be tied to the approved milestone or a recorded blocker, it needs human approval.</p>
 
         <div class="ce-grid-2">
           <div class="ce-card">

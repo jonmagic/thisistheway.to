@@ -51,8 +51,23 @@ export function EngineIndex() {
           <strong>Making an AI system more autonomous requires making the loop around it less magical and more boring.</strong> Coding agents excel at reading a codebase, implementing a focused change, and diagnosing a failing test. They are unreliable as their own scheduler, lock manager, process supervisor, or sole judge of their own work. Deterministic code owns the loop, budgets, leases, and hard checks, while judging intent belongs to a fresh-context independent reviewer or a human.
         </p>
         <p>
-          This guide defines the core primitives, pluggable interfaces, and adversarial proof obligations of a continuous software engine without tying you to a single language, model vendor, database, or host. Scan this overview to grasp the whole machine, then work through the six chapters to build each primitive, understand what breaks in multi-day unattended runs, and prove you built it right.
+          The chapters explain the parts. Follow the build order below to prove each part in a working engine before you add the next.
         </p>
+      </Section>
+
+      <Section id="build-order">
+        <h2>Build in This Order</h2>
+        <p>Keep the requested language and target. Record the engine source repo, target branch, authorized providers and limits, and check commands separately. Start in disposable local repositories until you have permission to use a real target, credentials, or remote.</p>
+        <ol>
+          <li><strong>Land one contract locally.</strong> Use real Git and checks with fixture agents. Prove a passing goal lands exactly once, a bad verdict never lands, and a crash or ledger wipe does not repeat the landing. Expose <code>run</code>, <code>status</code>, and a credential-free <code>selfcheck</code>.</li>
+          <li><strong>Replace the fixture with <a href="/engine/verification-and-landing#builder-tools">a tool-using builder</a>.</strong> Prove it can read, edit and test inside its workspace but cannot write outside it, change verification policy, or leave child processes running. Land one real change to the engine through its normal entry point and independent review.</li>
+          <li><strong>Keep one repository moving.</strong> Prove the planner advances the approved ambition after the seed queue drains, an unrelated goal advances while another is parked, and a regression charges only its culprit. Restart mid-run and show what wakes next. Pass the single-repo paths in proof rows 1–7 before handing off.</li>
+          <li><strong>Run on a second repository and with a peer.</strong> Use the same executable with independent target config, checks and state. Prove one landing in a peer race, safe sync, and current consumer artifacts (proof row 8). A language port is not a second-repo proof.</li>
+          <li><strong>Operate and finish.</strong> Add resumable events, bounded operator views, discovery and fleet supervision. Prove status stays responsive, upgrades fail closed, and the engine meets the <a href="/engine/fleet-and-proof#readiness">final readiness bar</a>.</li>
+        </ol>
+        <h3>Hand Off the Work, Not the Authority</h3>
+        <p>A self-hosted landing is not handoff. After step 3, give the operator the verified commit, run, status, drain and selfcheck commands, evidence locations, and known limits. If authorized, the engine continues steps 4–5 under the same approved ambition. If it cannot safely run the next step, keep the bootstrap agent in charge of that step.</p>
+        <p>Keep the current milestone, proof result and remaining gaps in version control. Seed one small goal for the next missing proof; let the planner propose the next step. Do not let a worker replace or restart its running engine. Stop when the readiness proofs pass and the ambition is satisfied. Changing the language, target, providers or direction requires approval; a blocker is not a reason to change scope.</p>
       </Section>
 
       <Section id="core-ethos">
@@ -152,14 +167,14 @@ export function EngineIndex() {
             </tr>
             <tr>
               <td><strong>Local Ledger &amp; Fencing</strong></td>
-              <td>Atomic leases with monotonic fencing tokens, retry memory, and rolling budgets; reconstructible from provenance</td>
+              <td>Atomic leases with monotonic fences, retry history, and rolling budgets; completed landings recover from provenance</td>
               <td>Embedded SQLite in WAL mode</td>
               <td>Postgres or any transactional store with CAS updates</td>
             </tr>
             <tr>
               <td><strong>Workspace Isolation</strong></td>
               <td>Clean per-attempt sandbox that never mutates a human checkout or another worker</td>
-              <td>Disposable Git worktrees</td>
+              <td>Disposable Git worktree inside an OS sandbox</td>
               <td>Ephemeral containers, microVMs, cloud sandboxes, or CoW clones</td>
             </tr>
             <tr>
@@ -237,7 +252,7 @@ export function EngineIndex() {
             <a href="/engine/llms.txt" onClick={(event) => event.stopPropagation()}>
               /engine/llms.txt
             </a>
-            ). It bundles all 11 interface specifications, invariants, suggested default adapters, and the adversarial proof matrix in one plain-text file.
+            ). The full file includes the build order, handoff criteria, operating contracts, and adversarial proof matrix.
           </p>
         </aside>
 

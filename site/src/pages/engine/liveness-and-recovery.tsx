@@ -36,7 +36,7 @@ export function LivenessAndRecoveryPage() {
       <Section id="classifying-stuckness">
         <h2>Classifying Stuckness &amp; Climbing the Retry Ladder</h2>
         <p>
-          A wall-clock timeout is a blunt instrument. Before spending a goal’s retry budget, classify why an attempt stopped advancing:
+          Track ready, running, landed, awaiting approval, cooling down, and needs human. Record the failure kind, evidence, and next retry time; the controller decides the transition. A stale contract or lost lease discards the attempt, not the current goal. Charge the goal only for failures attributable to its work, such as a timeout, a bad diff or a failing check on a verified base.
         </p>
 
         <div class="ce-grid-2">
@@ -49,7 +49,7 @@ export function LivenessAndRecoveryPage() {
           <div class="ce-card">
             <h3 class="ce-card-title">Network-Drop Parking</h3>
             <p>
-              Model API errors, connection resets, DNS drops, and laptop sleep are infrastructure outages, not code bugs. Park affected goals with backoff <strong>without consuming retry budget</strong> so an overnight outage never escalates healthy work.
+              Park confirmed infrastructure outages and exhausted budgets without spending the goal's retries. Supersession, lease loss, shutdown and an unverified base also spend no retries. Name the event or deadline that will wake the goal; do not park unknown provider errors indefinitely.
             </p>
           </div>
           <div class="ce-card">
@@ -121,8 +121,9 @@ export function LivenessAndRecoveryPage() {
             <strong>Unify every decision in one pure function.</strong> Snapshot world state (ready goals, active leases, dependency health, parked approvals, network cooldowns, planner eligibility, drain/pause flags, and budget headroom) and pass it to a single pure <code>nextAction(worldState)</code> function.
           </li>
           <li>
-            <strong>Enforce rolling operational budgets inside the scheduler.</strong> Track rolling model turns, estimated spend, and host API calls in the local ledger. Apply soft shedding first (pause automatic planning and discovery before touching human goals, repairs, or active issue intake) and hard ceilings next (pause new model work while bookkeeping and deterministic verification keep running).
+            <strong>Reserve allowance before each call.</strong> Record provider, model, role and attempt with reported tokens or cost, turns, and host API calls as available. Workers on the same allowance share an admission counter or have separate allocations. Keep a conservative reservation or use an explicit call cap when usage is unavailable; a call cap is not a token limit. Use a per-session output or spending bound where available.
           </li>
+          <li><strong>Shed optional work first.</strong> Pause planning and discovery before repairs or human goals. At the hard limit, use an authorized fallback with allowance left or park until the window refills. Keep local verification and status running. Prove concurrent calls cannot each take the last allowance, unknown usage does not go uncharged, and restart preserves the next wake time.</li>
           <li>
             <strong>Guard planning passes against races.</strong> Hold a planner-pass lease so two passes never overlap in one checkout, and snapshot both the ambition hash and landing tip before invoking the planner, discarding the reply cleanly if either moved while the planner was thinking.
           </li>
