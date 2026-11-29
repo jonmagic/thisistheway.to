@@ -61,6 +61,12 @@ export const ENGINE_CHAPTERS = [
   },
 ] as const;
 
+const GUIDE_SECTIONS = [
+  { href: "/engine/build", label: "Build Guide", shortLabel: "Build Guide" },
+  ...ENGINE_CHAPTERS,
+] as const;
+const GUIDE_STEPS = [{ href: "/engine", label: "Overview" }, ...GUIDE_SECTIONS] as const;
+
 interface EngineLayoutProps {
   title: string;
   isOverview?: boolean;
@@ -72,20 +78,11 @@ export function EngineLayout({
   isOverview = false,
   children,
 }: EngineLayoutProps) {
-  const { path } = useLocation();
-  const chapterIndex = ENGINE_CHAPTERS.findIndex((c) => c.href === path);
-  const previousChapter =
-    chapterIndex === 0
-      ? { href: "/engine", label: "Overview" }
-      : chapterIndex > 0
-      ? ENGINE_CHAPTERS[chapterIndex - 1]
-      : undefined;
-  const nextChapter =
-    isOverview
-      ? ENGINE_CHAPTERS[0]
-      : chapterIndex >= 0
-      ? ENGINE_CHAPTERS[chapterIndex + 1]
-      : undefined;
+  const { path: locationPath } = useLocation();
+  const path = locationPath.replace(/\/$/, "");
+  const stepIndex = GUIDE_STEPS.findIndex((step) => step.href === path);
+  const previousStep = stepIndex > 0 ? GUIDE_STEPS[stepIndex - 1] : undefined;
+  const nextStep = stepIndex >= 0 ? GUIDE_STEPS[stepIndex + 1] : undefined;
 
   useEffect(() => {
     document.title = isOverview
@@ -144,7 +141,7 @@ export function EngineLayout({
               >
                 Overview
               </a>
-              {ENGINE_CHAPTERS.map(({ href, shortLabel }) => (
+              {GUIDE_SECTIONS.map(({ href, shortLabel }) => (
                 <a
                   key={href}
                   href={href}
@@ -163,27 +160,27 @@ export function EngineLayout({
 
             <article class="prose-container ce-article">{children}</article>
 
-            {(previousChapter || nextChapter) && (
+            {(previousStep || nextStep) && (
               <nav
                 aria-label="Continue guide"
                 class="mt-12 flex flex-wrap justify-between gap-4 border-t border-slate-200 pt-6 text-sm dark:border-slate-700"
               >
-                {previousChapter ? (
+                {previousStep ? (
                   <a
-                    href={previousChapter.href}
+                    href={previousStep.href}
                     class="font-semibold text-blueprint-600 hover:underline dark:text-blueprint-400"
                   >
-                    ← Previous: {previousChapter.label}
+                    ← Previous: {previousStep.label}
                   </a>
                 ) : (
                   <span />
                 )}
-                {nextChapter && (
+                {nextStep && (
                   <a
-                    href={nextChapter.href}
+                    href={nextStep.href}
                     class="font-semibold text-blueprint-600 hover:underline dark:text-blueprint-400"
                   >
-                    Next: {nextChapter.label} →
+                    Next: {nextStep.label} →
                   </a>
                 )}
               </nav>
@@ -266,7 +263,7 @@ export function EngineLayout({
                 Overview &amp; Ethos
               </a>
               <ol class="space-y-1.5">
-                {ENGINE_CHAPTERS.map(({ href, label }) => (
+                {GUIDE_SECTIONS.map(({ href, label }) => (
                   <li key={href}>
                     <a
                       href={href}
