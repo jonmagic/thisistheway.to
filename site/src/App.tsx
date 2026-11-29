@@ -17,7 +17,8 @@ import { GuideRedirect } from "@/pages/GuideRedirect";
 
 export function App() {
   return (
-    <LocationProvider>
+    // Let the browser scroll to fragments and restore their position on back/forward.
+    <LocationProvider scope={/^[^#]*$/}>
       <Router>
         <Route path="/" component={Home} />
         <Route path="/ai" component={AIIndex} />
