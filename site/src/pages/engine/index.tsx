@@ -237,7 +237,7 @@ export function EngineIndex() {
             <a href="/engine/llms.txt" onClick={(event) => event.stopPropagation()}>
               /engine/llms.txt
             </a>
-            ) and say “Build an engine in LANGUAGE.” Name a target repository if you have one in mind. Ask the agent to start with the local fixture and show that each milestone passes its required checks before moving on. Have it run the engine detached from its own session, under a service manager or as a detached process, because restarting the agent’s shell also stops anything started there.
+            ) and say “Build an engine in LANGUAGE.” Name a target repository if you have one in mind. Ask the agent to start with the local fixture and show that each milestone passes its required checks before moving on. Have it run the engine outside its own shell session, either under a service manager or as a detached process, because restarting the agent’s shell stops anything running inside it.
           </p>
         </aside>
 
