@@ -10,7 +10,7 @@ interface Post extends Topic {
 }
 
 const posts: readonly Post[] = [
-  { title: "The Engine Runs. Now What?", href: "https://jonmagic.com/posts/the-engine-runs-now-what/", date: "2026-11-29" },
+  { title: "The Engine Runs. Now What?", href: "https://jonmagic.com/posts/the-engine-runs-now-what/", date: "2026-11-30" },
   { title: "Building a Continuous Software Engine the Hard Way", href: "https://jonmagic.com/posts/building-a-continuous-software-engine-the-hard-way/", date: "2026-11-23" },
   { title: "Surviving the AI Squeeze", href: "https://jonmagic.com/posts/surviving-the-ai-squeeze/", date: "2026-11-19" },
   { title: "Trusted Does Not Mean Unlimited", href: "https://jonmagic.com/posts/trusted-does-not-mean-unlimited/", date: "2026-07-21" },
