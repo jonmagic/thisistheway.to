@@ -116,6 +116,10 @@ export function LivenessAndRecoveryPage() {
           </div>
         </div>
 
+        <p>
+          Never build an outer bootstrap driver or wrapper script around the engine to keep goals moving or drive repairs. While the engine is still missing pieces like watch mode, diagnostic repair retries, planning, or native dashboard state reading, just use your coding agent directly to build and fix those capabilities in the engine itself until it can run on its own without a supervisor watching a supervisor.
+        </p>
+
         <div class="ce-failure-box">
           <p class="ce-box-label">Failure Mode Prevented: The 50-Item Stale Triage Pileup</p>
           <p>

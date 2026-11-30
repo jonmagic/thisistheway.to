@@ -25,6 +25,20 @@ export function StateAndContractsPage() {
         <StatePlanesDiagram />
       </Section>
 
+      <Section id="one-way-state-flow">
+        <h2>One-Way State Flow</h2>
+        <p>
+          State moves in one direction, similar to Redux with side effects in sagas, paired with a Kubernetes-style reconciliation pass so the engine picks up edits people make or commits that arrive from <code>git pull</code> outside the loop.
+        </p>
+        <ul>
+          <li><strong>Keep each kind of truth in one place.</strong> Durable intent and landing provenance, such as goal files and commit trailers, are the source of truth. The operational ledger just tracks what the engine is currently doing, so you can delete it and rebuild it from durable state at any time.</li>
+          <li><strong>Reconcile on every tick before scheduling.</strong> Because people edit goals and pull commits outside the loop, each tick brings the ledger back in line with durable intent and Git history before deciding what to run next instead of waiting for a restart.</li>
+          <li><strong>Change state only through actions.</strong> Approve, reject, retry, dismiss, pause, and drain each write one small atomic transition or control record for the next tick to apply, so neither the CLI nor a dashboard reaches directly into a running worker.</li>
+          <li><strong>Run effects at the edges and write results back through fences.</strong> Agent sessions, checks, review, push and pull, and post-land hooks all run as isolated effects, and their results enter state only through a fenced transition so a stale worker cannot overwrite newer state.</li>
+          <li><strong>Treat every view as a projection.</strong> Scheduling input, <code>status</code>, and dashboards only read state and never mutate it. When you click a button in a dashboard, it posts an action and waits for the next authoritative snapshot.</li>
+        </ul>
+      </Section>
+
       <Section id="goal-contracts">
         <h2>Zoomed-Out Ambitions vs. Content-Hashed Goal Contracts</h2>
         <p>
@@ -56,6 +70,9 @@ export function StateAndContractsPage() {
               Include what must be true when the goal finishes: the observable behavior, scope boundaries, explicit non-goals, prerequisites, and the verification check or target metric.
             </p>
             <p>
+              Treat every sentence in a contract as a requirement that both the builder and the reviewer will enforce. Leave operating hints like file-size targets or provider workarounds out of the body unless they are real acceptance criteria, and make sure each rule only applies to the case you mean. For example, putting a byte-size hint in a goal body kept a working candidate from landing for eight rounds, and an unscoped provider workaround ended up enforced against the wrong provider.
+            </p>
+            <p>
               Keep transient runtime noise (retry counts, worker PIDs, timestamps, and active lease holders) out of the contract store. Storing mutable runtime churn inside shared intent files creates merge conflicts and hides real requirement changes.
             </p>
           </div>
@@ -85,7 +102,7 @@ Landing: { goalId: "greet", contractHash: H, attemptId: "a1", ambitionId: "boots
       <Section id="worktrees-and-trailers">
         <h2>Workspace Isolation &amp; Durable Landing Provenance</h2>
         <p>
-          Never let an autonomous builder edit a human’s primary checkout. Behind your <strong>Workspace Isolation interface</strong>, start each attempt in a fresh workspace at the current target commit with read-only project dependencies so real builds and tests work, then discard the workspace when the attempt ends. Keep in mind that a disposable Git worktree only gives you a clean starting tree, not a security boundary; use an OS sandbox or isolated worker as described in <a href="/engine/verification-and-landing#builder-tools">the builder tools section</a>.
+          Never let an autonomous builder edit a human’s primary checkout. Behind your <strong>Workspace Isolation interface</strong>, start each attempt in a fresh workspace at the current target commit with safely staged project dependencies (such as read-only mounts or copy-on-write copies) and preserved symlinks in Git tree snapshots so real offline builds and tests work, then discard the workspace when the attempt ends. Keep in mind that a disposable Git worktree only gives you a clean starting tree, not a security boundary; use an OS sandbox or isolated worker as described in <a href="/engine/verification-and-landing#builder-tools">the builder tools section</a>.
         </p>
         <p>
           Behind your <strong>Landing Provenance interface</strong>, attach an atomic provenance record to every landed change naming the goal ID, exact contract hash, attempt ID, and originating ambition or discovery hypothesis. The suggested default adapter is plain <code>Key: value</code> Git commit trailers on the target branch; teams using external release systems can implement the same interface with a durable deployment ledger keyed to commit SHAs.

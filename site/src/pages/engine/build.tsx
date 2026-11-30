@@ -25,7 +25,7 @@ export function EngineBuildPage() {
             <strong>Keep one repo moving.</strong> Add persistent scheduling, a bounded planner, approval waits, recovery, and budgets. Check that the planner pursues the approved objective after the seed queue drains, and that unrelated work keeps moving while a goal waits. Inject a regression and make sure only the change that caused it is charged. With a broken tip and no safe rollback, admit only repair work. Restart mid-run and show what wakes next. Pass the single-repo cases in <a href="/engine/fleet-and-proof#adversarial-proof-matrix">proof rows 1–7</a> before handoff.
           </li>
           <li>
-            <strong>Add a second repo and a peer.</strong> Run the same executable against a second repo with its own config, checks, and state. Race two peers and check that only one lands, sync preserves human work, and downstream artifacts stay current (proof row 8). A language port is not a second-repo test.
+            <strong>Add a second repo and a peer.</strong> Run the same executable, loop, planner, and repair cycle against a second repo with its own config, checks, and state, rather than putting external targets on a weaker one-shot queue that pushes operators into writing wrapper scripts. Race two peers and check that only one lands, sync preserves human work, and downstream artifacts stay current (proof row 8). A language port is not a second-repo test.
           </li>
           <li>
             <strong>Test fleet operation.</strong> Add resumable events, bounded operator views, discovery, and fleet supervision. Show that status responds while probes stall, unsafe upgrades are blocked or rolled back, and the engine meets the <a href="/engine/fleet-and-proof#readiness">final readiness bar</a>.
@@ -37,6 +37,9 @@ export function EngineBuildPage() {
         </p>
         <p>
           Record the approved objective, current milestone, how you verified it, and what remains in version control. Seed one small goal for the next missing check; let the planner propose the next step when the queue drains. Never let a worker replace or restart its own engine. Stop when the readiness checks pass and the objective is met. Get human approval before changing the language, target, providers, or direction. A blocker does not authorize a change in scope.
+        </p>
+        <p>
+          Never build an outer bootstrap driver or wrapper script around the engine to feed goals or drive repairs while the engine is still incomplete. While the engine is below the self-sustaining threshold, work directly with your coding agent (such as Copilot, Claude, or Codex) to build and fix the engine itself until watch mode, diagnostic repair retries, planning, and native dashboard state reading live inside the engine and it can take over on its own repository and external targets without a wrapper.
         </p>
       </Section>
 

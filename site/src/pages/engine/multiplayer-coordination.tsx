@@ -72,7 +72,7 @@ export function MultiplayerCoordinationPage() {
       <Section id="multi-repo-coordination">
         <h2>Coordinating Multiple Repositories &amp; Sibling Dependencies</h2>
         <p>
-          Once an engine builds libraries and applications across several repositories, the useful unit of work becomes a cross-repository handoff rather than a standalone unit test. Start by making the target repository and branch explicit in both <code>run</code> and <code>status</code>, then run the same executable on two fixture projects with different checks and overlapping goal IDs so you can verify each target keeps its own ambition, checks, state, and evidence and neither run writes to a human checkout. Once isolation holds, four patterns keep multi-repo fleets sane and prove one repository can consume another’s verified output:
+          Once an engine builds libraries and applications across several repositories, the useful unit of work becomes a cross-repository handoff rather than a standalone unit test. Start by making the target repository and branch explicit in both <code>run</code> and <code>status</code>, and run external target repositories through the exact same loop, planner, and repair path you use for self-hosting instead of a weaker one-shot queue that pushes operators into writing wrapper scripts. Verify isolation by running the same executable on two fixture projects with different checks and overlapping goal IDs so each target keeps its own ambition, checks, state, and evidence and neither run writes to a human checkout. Once isolation holds, four patterns keep multi-repo fleets sane and prove one repository can consume another’s verified output:
         </p>
 
         <div class="ce-grid-2">
