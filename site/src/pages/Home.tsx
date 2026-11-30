@@ -96,7 +96,7 @@ export function Home() {
               ))}
             </ol>
             <p class="mt-auto pt-4">
-              <a href="/engine/build" class={cardActionClass}>Ready to build your engine? Start here.</a>
+              <a href="/engine" class={cardActionClass}>Start reading</a>
             </p>
           </div>
         </nav>
