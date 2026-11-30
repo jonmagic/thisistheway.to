@@ -56,9 +56,6 @@ export function Home() {
         <h1 class="text-4xl font-bold tracking-tight text-slate-900 dark:text-white">
           ThisIsTheWay<span class="text-slate-400 dark:text-slate-500">.to</span>
         </h1>
-        <p class="mt-4 max-w-prose text-slate-700 dark:text-slate-300">
-          Practical guides for building software with AI agents, written from my own engineering work.
-        </p>
 
         <nav
           aria-label="Guides"
