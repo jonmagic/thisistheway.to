@@ -38,8 +38,8 @@ export function AILayout({ children, title, subtitle, isIndex = false }: AILayou
 
   useEffect(() => {
     document.title = isIndex
-      ? "ThisIsTheWay.to AI"
-      : `${title} | ThisIsTheWay.to AI`;
+      ? "Build with AI Agents | ThisIsTheWay.to"
+      : `${title} | Build with AI Agents | ThisIsTheWay.to`;
   }, [title, isIndex]);
 
   return (
@@ -59,13 +59,13 @@ export function AILayout({ children, title, subtitle, isIndex = false }: AILayou
                 href="/"
                 class="text-blueprint-500 hover:underline dark:text-blueprint-400"
               >
-                thisistheway.to
+                ← ThisIsTheWay.to
               </a>
               <a
-                href="/ai"
+                href="/engine"
                 class="text-slate-600 hover:text-blueprint-500 hover:underline dark:text-slate-400 dark:hover:text-blueprint-400"
               >
-                Build with AI Agents
+                Build a Continuous Software Engine
               </a>
             </nav>
 
@@ -141,7 +141,7 @@ export function AILayout({ children, title, subtitle, isIndex = false }: AILayou
           <aside class="hidden lg:block">
             <nav class="sticky top-4 py-16">
               <p class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-4">
-                In this section
+                The Guide
               </p>
               <ul class="space-y-2 text-sm">
                 {NAV_ITEMS.map((item) => {
