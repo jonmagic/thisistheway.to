@@ -12,7 +12,7 @@ Companion story: https://jonmagic.com/posts/building-a-continuous-software-engin
 
 Stop trying to make a coding agent finish a large task in one chat prompt. Wrap fresh, short-lived coding agent sessions inside a boring, deterministic orchestrator that owns durable state, independent verification, process cleanup, native self-stewardship, rolling budgets, ambition discovery, and safe landing.
 
-> **Using this file with an agent:** Give an agent this file and say “Build an engine in LANGUAGE.” (Name a target repository too if you already have one in mind.) Ask it to start with the local fixture and show each milestone's exit proof before moving on. These are implementation requirements, not results from an engine already built from this guide.
+> **Using this file with an agent:** Give an agent this file and say “Build an engine in LANGUAGE.” (Name a target repository too if you already have one in mind.) Ask it to start with the local fixture and show each milestone's exit proof before moving on. Have it run the engine detached from its own session, under a service manager or as a detached process, because restarting the agent's shell also stops anything started there. These are implementation requirements, not results from an engine already built from this guide.
 
 ### Six Core Ethos Rules
 
