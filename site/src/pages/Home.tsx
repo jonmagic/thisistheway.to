@@ -16,10 +16,10 @@ const posts: readonly Post[] = [
   { title: "Trusted Does Not Mean Unlimited", href: "https://jonmagic.com/posts/trusted-does-not-mean-unlimited/", date: "2026-07-21" },
   { title: "The Work Can Look Done Before the Thinking Is Done", href: "https://jonmagic.com/posts/the-work-can-look-done-before-the-thinking-is-done/", date: "2026-06-30" },
   { title: "The Feedback Loop I Was Missing", href: "https://jonmagic.com/posts/the-feedback-loop-i-was-missing/", date: "2026-06-04" },
+  { title: "A Practical Guide to Writing with AI", href: "https://jonmagic.com/posts/a-practical-guide-to-writing-with-ai/", date: "2026-02-13" },
   { title: "Turning Agent Misses into Systemic Improvements", href: "https://jonmagic.com/posts/turning-agent-misses-into-systemic-improvements/", date: "2025-12-30" },
   { title: "Designing Collaborations, Not Just Automations", href: "https://jonmagic.com/posts/designing-collaborations-not-just-automations/", date: "2025-09-01" },
   { title: "Context Rules Everything Around Me", href: "https://jonmagic.com/posts/context-rules-everything-around-me/", date: "2025-07-16" },
-  { title: "A Practical Guide to Writing with AI", href: "https://jonmagic.com/posts/a-practical-guide-to-writing-with-ai/", date: "2026-02-13" },
 ];
 
 const aiTopics: readonly Topic[] = [
