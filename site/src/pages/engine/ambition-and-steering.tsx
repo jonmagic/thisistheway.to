@@ -31,7 +31,10 @@ export function AmbitionAndSteeringPage() {
           Large, complicated requirements fail coding agents when handed over as one giant goal, and fail teams when broken upfront into twenty speculative tickets that go stale after the first day of real implementation.
         </p>
         <p>
-          <strong>Just-in-time decomposition</strong> solves both by approving the broad objective once and expanding it only 1–2 small verifiable steps ahead. When ready goals run low, the orchestrator invokes a <strong>read-only decomposer</strong> (a planner session that cannot edit source code) to inspect the live repository, recent landings, friction telemetry, and read-only sibling references, then propose only the next 1–2 bounded goals.
+          <strong>Just-in-time decomposition</strong> solves both by approving the broad objective once and expanding it only 1–2 small verifiable steps ahead. When runnable work drains and the tip is healthy, the orchestrator invokes a <strong>read-only planner</strong> (a session that cannot edit source code) to inspect the approved ambition, live repository, recent landings, and failure evidence, then propose one or two bounded goals with acceptance checks, non-goals, dependencies, and a reason the work advances the current milestone or fixes a recorded blocker. An empty proposal with a reason is valid. Validate every reply before writing any goal and save both the proposal and the decision as evidence.
+        </p>
+        <p>
+          For example, “land a ready goal while a different goal waits for approval” directly advances the approval-parking milestone, and you can prove it with a two-goal fixture instead of building a dashboard. Any proposal that cannot be tied clearly to the approved milestone or a recorded blocker requires human approval.
         </p>
 
         <div class="ce-grid-2">
@@ -115,7 +118,7 @@ export function AmbitionAndSteeringPage() {
           Deciding whether proposed work may run is a policy decision, divorced from the intake transport (Chapter 5). Separate <strong><code>auto</code> admission</strong> (bounded steps under an approved ambition, simplifications, doc passes, and recurring-failure repairs validated deterministically) from <strong>human-gated admission</strong> (new ambiguous requests, ambition promotions, or high-risk boundaries).
         </p>
         <p>
-          When an already-implemented change still deserves human sign-off before touching the target branch, park it as <code>awaiting-approval</code> and <strong>immediately free the worker slot</strong>. Approving triggers transactional rebase-and-land against the exact reviewed contract hash; rejecting records plain-English notes in an ordered trail across rounds so the next attempt fixes the new concern without undoing earlier guidance.
+          Admission decides whether a proposed goal enters the queue, while contract approval (<code>none|human</code>) decides later whether an implemented change needs human sign-off before touching the target branch, subject to repository policy. When a verified change needs sign-off, park it in <code>waiting</code> with reason <code>awaiting-approval</code> and <strong>immediately free the worker slot</strong>. Before landing, revalidate sign-off against the reviewed candidate and current contract; on rejection, preserve plain-English notes in an ordered trail across rounds so the next attempt fixes the new concern without undoing earlier guidance.
         </p>
 
         <h3>Treat Human Attention as a Bounded Resource</h3>

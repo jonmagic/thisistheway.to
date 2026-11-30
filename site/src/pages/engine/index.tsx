@@ -51,7 +51,7 @@ export function EngineIndex() {
           <strong>Making an AI system more autonomous requires making the loop around it less magical and more boring.</strong> Coding agents excel at reading a codebase, implementing a focused change, and diagnosing a failing test. They are unreliable as their own scheduler, lock manager, process supervisor, or sole judge of their own work. Deterministic code owns the loop, budgets, leases, and hard checks, while judging intent belongs to a fresh-context independent reviewer or a human.
         </p>
         <p>
-          This guide defines the core primitives, pluggable interfaces, and adversarial proof obligations of a continuous software engine without tying you to a single language, model vendor, database, or host. Scan this overview to grasp the whole machine, then work through the six chapters to build each primitive, understand what breaks in multi-day unattended runs, and prove you built it right.
+          This guide explains how the pieces fit together and what can go wrong when the engine runs unattended. The six chapters cover the design and how to test it, without tying you to a language, model vendor, database, or host.
         </p>
       </Section>
 
@@ -95,7 +95,7 @@ export function EngineIndex() {
           <li>
             <div>
               <strong>Approachable, human-readable evidence and bounded attention.</strong>
-              Store raw command logs, diffs, review verdicts, and rollback reasons so an engineer can verify ground truth in thirty seconds, and cap human triage queues so the engine never dumps dozens of stale decisions on a person.
+              Store raw command logs, diffs, review verdicts, and rollback reasons with a direct link for authorized readers so an engineer can verify ground truth in thirty seconds, and cap human triage queues so the engine never dumps dozens of stale decisions on a person.
             </div>
           </li>
         </ol>
@@ -104,7 +104,7 @@ export function EngineIndex() {
       <Section id="architecture">
         <h2>How the Engine Runs</h2>
         <p>
-          The engine is a boring deterministic core surrounded by pluggable interfaces and adapters. Durable intent and landing provenance survive any local wipe, a reconstructible local ledger arbitrates active leases and rolling budgets, and fresh agent sessions execute inside isolated workspaces. Broad direction flows through just-in-time decomposition, tiered admission, native self-stewardship, and stagnation-gated ambition discovery so bounded work compounds autonomously while high-risk boundaries pause cleanly for human judgment.
+          The engine is a boring deterministic core surrounded by pluggable interfaces and adapters. Durable intent and landing provenance survive any local wipe, while a local ledger tracks active leases, retries, approvals, and rolling budgets (operational state you lose on a wipe even though completed landings recover from provenance). Fresh agent sessions execute small contracts inside isolated workspaces, and broad direction flows through just-in-time decomposition, tiered admission, native self-stewardship, and stagnation-gated ambition discovery so bounded work compounds autonomously while high-risk boundaries pause cleanly for human judgment.
         </p>
 
         <OverviewArchitectureDiagram />
@@ -152,14 +152,14 @@ export function EngineIndex() {
             </tr>
             <tr>
               <td><strong>Local Ledger &amp; Fencing</strong></td>
-              <td>Atomic leases with monotonic fencing tokens, retry memory, and rolling budgets; reconstructible from provenance</td>
+              <td>Atomic leases with monotonic fences, retry history, and rolling budgets; completed landings recover from provenance</td>
               <td>Embedded SQLite in WAL mode</td>
               <td>Postgres or any transactional store with CAS updates</td>
             </tr>
             <tr>
               <td><strong>Workspace Isolation</strong></td>
               <td>Clean per-attempt sandbox that never mutates a human checkout or another worker</td>
-              <td>Disposable Git worktrees</td>
+              <td>Disposable Git worktree inside an OS sandbox</td>
               <td>Ephemeral containers, microVMs, cloud sandboxes, or CoW clones</td>
             </tr>
             <tr>
@@ -211,7 +211,7 @@ export function EngineIndex() {
       <Section id="primitives">
         <h2>The Six Core Primitives</h2>
         <p>
-          Build these six primitives in order. Each chapter explains the mental model, calls out the pluggable interfaces and concrete failure modes learned from multi-day unattended operation, and ends with adversarial verification criteria.
+          Each chapter explains one part of the engine, where it can fail, and how to test it. If you’re ready to build, follow the <a id="build-order" href="/engine/build#build-order">build order</a> and start with the <a id="first-run" href="/engine/build#first-run">local fixture</a>.
         </p>
 
         <ol class="ce-chapter-cards">
@@ -229,7 +229,7 @@ export function EngineIndex() {
         <aside class="ce-info-box">
           <p class="ce-box-label">For Coding Agents</p>
           <p>
-            Giving this guide to an agent to build your own implementation? Point it at the complete single-file specification at{" "}
+            Give an agent{" "}
             <a href="/engine/llms-full.txt" onClick={(event) => event.stopPropagation()}>
               /engine/llms-full.txt
             </a>{" "}
@@ -237,7 +237,7 @@ export function EngineIndex() {
             <a href="/engine/llms.txt" onClick={(event) => event.stopPropagation()}>
               /engine/llms.txt
             </a>
-            ). It bundles all 11 interface specifications, invariants, suggested default adapters, and the adversarial proof matrix in one plain-text file.
+            ) and say “Build an engine in LANGUAGE.” Name a target repository if you have one in mind. Ask the agent to start with the local fixture and show that each milestone passes its required checks before moving on. Have it run the engine outside its own shell session, either under a service manager or as a detached process, because restarting the agent’s shell stops anything running inside it.
           </p>
         </aside>
 

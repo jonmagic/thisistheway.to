@@ -75,6 +75,16 @@ const ROUTE_META: Record<string, PageMeta> = {
     type: "article",
     canonicalPath: "/engine",
   },
+  "/engine/build": {
+    title: "Build and Test Your Engine | ThisIsTheWay.to",
+    ogTitle: "Build and Test Your Continuous Software Engine",
+    description:
+      "Start with a local Git fixture, verify each build milestone, and know when the engine is ready for handoff.",
+    image: "/og/engine.png",
+    imageAlt: "How to Build Your Own Continuous Software Engine",
+    type: "article",
+    canonicalPath: "/engine/build",
+  },
   "/engine/state-and-contracts": {
     title: "1. State, Contracts & Storage Interfaces | ThisIsTheWay.to",
     ogTitle: "1. State, Contracts & Storage Interfaces",

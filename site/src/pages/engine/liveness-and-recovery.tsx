@@ -36,7 +36,23 @@ export function LivenessAndRecoveryPage() {
       <Section id="classifying-stuckness">
         <h2>Classifying Stuckness &amp; Climbing the Retry Ladder</h2>
         <p>
-          A wall-clock timeout is a blunt instrument. Before spending a goal’s retry budget, classify why an attempt stopped advancing:
+          A wall-clock timeout is a blunt instrument. Before spending a goal’s retry budget, classify why an attempt stopped advancing and move the task through an explicit set of states. A new or reevaluated task starts as <code>ready</code> if it is eligible to run, or <code>waiting</code> with a clear reason and wake event if something blocks it. Recheck eligibility before claiming, and let only an acquired lease move a task to <code>running</code>. When an attempt finishes, free its slot and record its outcome separately. <code>landed</code>, <code>retired</code>, and <code>needs-human</code> end automatic execution for that contract version, though a verified rollback reopens a still-current landed task, an operator can retry an escalation, and a new authorized contract gets its own state. Deleting a goal cancels in-flight work and moves it to <code>retired</code>, and a failure updates only its own task without freezing independent work.
+        </p>
+        <table>
+          <thead><tr><th>Attempt outcome or scheduler event</th><th>Next task state and wake</th><th>Charge a code retry?</th></tr></thead>
+          <tbody>
+            <tr><td>Promotion succeeds</td><td><code>landed</code></td><td>No</td></tr>
+            <tr><td>Unsuccessful worker or candidate outcome unless an exception below applies: no change, worker crash, unexplained lease expiry, unknown provider error, negative/invalid review, unauthorized protected-path diff, check/docs/metric failure on a verified base, or rebase conflict</td><td><code>waiting</code> with bounded backoff, then reevaluate at the deadline; <code>needs-human</code> when retries end</td><td>Yes</td></tr>
+            <tr><td>Confirmed outage (including review) or unverified base</td><td><code>waiting</code> with bounded backoff until retry or health recheck; only repair work may run on a known broken tip</td><td>No</td></tr>
+            <tr><td>Superseded, fenced, or confirmed controller/host interruption</td><td>Abort stale work and reevaluate the new contract. A fenced worker stops without changing ownership. After confirmed interruption, reconcile on restart, then reevaluate</td><td>No</td></tr>
+            <tr><td>Unauthorized reversal or confirmed loss of containment</td><td>No promotion; immediate <code>needs-human</code>. On containment loss, stop affected execution, quarantine the runner and alert the operator</td><td>No automatic retry</td></tr>
+            <tr><td>Verified rollback removes a live engine landing</td><td>Requeue still-current eligible work within its retry budget; exhausted work goes to <code>needs-human</code></td><td>Once per removed landing SHA</td></tr>
+            <tr><td>Human approval or optional PR delivery required</td><td><code>waiting</code> for a matching decision or confirmed merge. Approval makes the parked candidate eligible for revalidation, not another build; confirmed delivery reconciles to <code>landed</code>; rejection goes to <code>needs-human</code></td><td>No</td></tr>
+            <tr><td>Allowance, prerequisites, pause/drain or worker capacity blocks dispatch</td><td><code>waiting</code> for refill or authorized fallback, dependency change, resume, or slot release; reevaluate eligibility on each event</td><td>No</td></tr>
+          </tbody>
+        </table>
+        <p>
+          Treat an outage or interruption as confirmed only when controller, adapter, or supervisor evidence ties it to the request or lease window, such as a classified infrastructure failure or a recorded host shutdown. Model or worker claims and elapsed time alone never qualify. Record the reason and supporting evidence in attempt diagnostics. For containment, unexpected successful access or mutation outside the workspace boundary (or credential exposure) can establish containment loss, whereas a denied operation is evidence that the boundary held rather than a breach. Quarantine stops execution and admission on that runner until the boundary is repaired and re-proved.
         </p>
 
         <div class="ce-grid-2">
@@ -47,21 +63,21 @@ export function LivenessAndRecoveryPage() {
             </p>
           </div>
           <div class="ce-card">
-            <h3 class="ce-card-title">Network-Drop Parking</h3>
+            <h3 class="ce-card-title">Classify Before Parking</h3>
             <p>
-              Model API errors, connection resets, DNS drops, and laptop sleep are infrastructure outages, not code bugs. Park affected goals with backoff <strong>without consuming retry budget</strong> so an overnight outage never escalates healthy work.
+              Confirmed infrastructure outages like connection resets, DNS drops, and host shutdowns are not code bugs, so park affected goals with backoff without burning retry budget. On lease expiry, reconcile any completed ref advance before charging an unexplained failure. The controller applies this once, and a revoked worker never charges or requeues itself. An impossible dependency moves to <code>needs-human</code> with its blocker recorded.
             </p>
           </div>
           <div class="ce-card">
             <h3 class="ce-card-title">Evidence-Carrying Strategy Rotation</h3>
             <p>
-              Retrying the identical prompt repeats the identical failure. Climb an explicit retry ladder (<code>direct</code> → <code>diagnose</code> → <code>alternative</code>), carrying concise raw failure evidence forward, narrowing scope, or rotating model profile.
+              Retrying the identical prompt repeats the identical failure. Climb an explicit retry ladder starting with <code>direct</code>, moving to <code>diagnose</code> with raw failure evidence after the first counted failure, and trying a smaller <code>alternative</code> within the retry limit if that stalls or repeats a normalized failure. When escalating, record the goal and contract IDs, the reason, and each attempt’s outcome and evidence, and give the operator clear choices: retry with guidance, revise the contract, or retire the goal.
             </p>
           </div>
           <div class="ce-card">
             <h3 class="ce-card-title">Oscillation &amp; File-Reversal Guards</h3>
             <p>
-              Hash candidate diffs and normalized failure signatures across attempts. If Attempt 3 repeats Attempt 1 or flips the same lines back and forth (<code>A → B → A</code>), stop thrashing immediately and escalate.
+              Hash candidate diffs and normalized failure signatures across attempts to stop repeated no-progress retries or <code>A → B → A</code> cycles immediately. Also compare candidate diffs against inverse patches of live engine landings on touched paths, rejecting any detected reversal unless the contract explicitly names that landing and a human authorizes it. Health repair records rollback separately.
             </p>
           </div>
         </div>
@@ -100,6 +116,10 @@ export function LivenessAndRecoveryPage() {
           </div>
         </div>
 
+        <p>
+          Never build an outer bootstrap driver or wrapper script around the engine to keep goals moving or drive repairs. While the engine is still missing pieces like watch mode, diagnostic repair retries, planning, or native dashboard state reading, just use your coding agent directly to build and fix those capabilities in the engine itself until it can run on its own without a supervisor watching a supervisor.
+        </p>
+
         <div class="ce-failure-box">
           <p class="ce-box-label">Failure Mode Prevented: The 50-Item Stale Triage Pileup</p>
           <p>
@@ -118,18 +138,24 @@ export function LivenessAndRecoveryPage() {
         </p>
         <ol>
           <li>
-            <strong>Unify every decision in one pure function.</strong> Snapshot world state (ready goals, active leases, dependency health, parked approvals, network cooldowns, planner eligibility, drain/pause flags, and budget headroom) and pass it to a single pure <code>nextAction(worldState)</code> function.
+            <strong>Unify every decision in one deterministic tick.</strong> First reconcile completed work, live contracts, ref history, and expired leases, consume cached probe results, and start due bounded probes or sync work without awaiting remote or status I/O on the dispatch path. Snapshot health, dependencies, slots, approvals, cooldowns, budgets, and pause/drain flags, then pass that snapshot to one pure <code>nextAction(snapshot)</code> function. Schedule due health or repair work first (verify unverified tips before normal dispatch or planning, and admit only repairs on a known broken tip), then dispatch eligible work in a stable order, plan if allowed, or wait for a named wake event. Apply the returned action outside the pure function while rechecking ownership.
           </li>
           <li>
-            <strong>Enforce rolling operational budgets inside the scheduler.</strong> Track rolling model turns, estimated spend, and host API calls in the local ledger. Apply soft shedding first (pause automatic planning and discovery before touching human goals, repairs, or active issue intake) and hard ceilings next (pause new model work while bookkeeping and deterministic verification keep running).
+            <strong>Reserve budget allowance before each call.</strong> Record the provider, model, role, and attempt alongside reported tokens or cost, turns, and host API calls as available. Workers drawing from the same allowance must share an admission counter or hold separate allocations. When usage data is unavailable, keep a conservative reservation or enforce an explicit call cap (and never call a call cap a token limit), using a per-session output or spending bound where available.
+          </li>
+          <li>
+            <strong>Shed optional work before hitting hard limits.</strong> Pause automatic planning and discovery before touching repairs or human goals. At the hard limit, switch to an authorized fallback that still has allowance left or park until the window refills while keeping local verification and status running. Prove that concurrent calls cannot each grab the last unit of allowance, unknown usage is never free, and restarts preserve the next wake time.
           </li>
           <li>
             <strong>Guard planning passes against races.</strong> Hold a planner-pass lease so two passes never overlap in one checkout, and snapshot both the ambition hash and landing tip before invoking the planner, discarding the reply cleanly if either moved while the planner was thinking.
           </li>
           <li>
-            <strong>Require every wait state to name its wake trigger, then model-check every state.</strong> Because <code>nextAction</code> is pure over a compact finite set of state flags, enumerate every reachable combination of flags (thousands of states across readiness, leases, approvals, dependencies, health, budgets, connectivity, and drain) in your test suite and assert that zero non-terminal states can fall into a silent dead end.
+            <strong>Exhaustively check a declared finite scheduler model.</strong> Because <code>nextAction</code> is pure over a compact finite set of flags, declare the task states, wake events, a dependency abstraction (such as ready, waiting upstream, or impossible), and flags for health, slots, approvals, backoff, budgets, connectivity, planning, pause, and drain. Constrain reachability (for example, <code>running</code> owns a slot, deleted tasks cannot dispatch, and only repair runs on a broken tip), then enumerate every reachable state and successor in your test suite. Assert that every non-terminal state either acts or names a wake event that changes eligibility, and that parked tasks never hide independent ready work. Record the model’s scope, test real missing and cyclic dependencies separately, and remember the model cannot guarantee that an external event actually arrives.
           </li>
         </ol>
+        <p>
+          Run the engine under an external supervisor for continuous operation, or make <code>run --once</code> stop admitting by a configured deadline, finish or cancel and clean up its children, persist state, and exit cleanly. Always reconcile state before resuming after a restart.
+        </p>
 
         <SchedulerLivenessDiagram />
       </Section>
@@ -141,7 +167,7 @@ export function LivenessAndRecoveryPage() {
           <li>Simulate a dangling handle during shutdown and prove the clean-exit backstop terminates the orchestrator cleanly so an external supervisor can restart it.</li>
           <li>Disconnect the network mid-run and prove goals park and resume with zero retries burned; feed an <code>A → B → A</code> diff cycle and prove the oscillation guard stops it cleanly.</li>
           <li>Trigger the same check failure across two unrelated tasks and verify one systemic repair is prioritized and both blocked tasks auto-requeue once the repair lands.</li>
-          <li>Exhaustively model-check every reachable combination of scheduler flags (rolling soft/hard budgets, parked approvals, dependencies, health, connectivity, and drain) and prove zero silent deadlocks exist.</li>
+          <li>Exhaustively check every reachable state and successor in the declared finite model; test real missing and cyclic dependencies separately.</li>
         </ul>
       </div>
     </EngineLayout>

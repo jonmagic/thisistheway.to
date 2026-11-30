@@ -12,7 +12,7 @@ export const ENGINE_CHAPTERS = [
     fullTitle: "State, Contracts & Storage Interfaces",
     shortLabel: "1. State",
     summary:
-      "Replace ephemeral chat history with explicit storage interfaces for content-hashed contracts, durable landing provenance, reconstructible operational ledgers, and isolated workspaces, using Git and local files as a suggested zero-infrastructure adapter.",
+      "Replace ephemeral chat history with explicit storage interfaces for versioned goal contracts, durable landing provenance, local operational ledgers, and isolated workspaces, using Git and local files as a suggested zero-infrastructure adapter.",
   },
   {
     href: "/engine/verification-and-landing",
@@ -21,7 +21,7 @@ export const ENGINE_CHAPTERS = [
     fullTitle: "Independent Verification, Guardrails & Transactional Landing",
     shortLabel: "2. Verify",
     summary:
-      "Separate building from judging using deterministic gates, executable doc and portability ratchets, fail-closed fresh-context review calibrated by a sealed backtest corpus, path-scoped landing policies, post-land hooks, and culprit-only rollback.",
+      "Give builders real tools inside confined workspaces, then separate building from judging with deterministic gates, fail-closed fresh-context review calibrated by a backtest corpus, compare-and-swap landing, and culprit-only rollback.",
   },
   {
     href: "/engine/liveness-and-recovery",
@@ -30,7 +30,7 @@ export const ENGINE_CHAPTERS = [
     fullTitle: "Never Getting Stuck: Watchdogs, Self-Stewardship & Liveness",
     shortLabel: "3. Liveness",
     summary:
-      "Eliminate hangs and manual babysitting with process-group watchdogs, clean-exit backstops, cross-task flake attribution, bounded pre-escalation triage, rolling budgets, and exhaustive finite-state scheduler liveness checks.",
+      "Eliminate hangs and manual babysitting with process-group watchdogs, clean-exit backstops, classified retries, cross-task flake attribution, rolling budgets, and exhaustive finite-state scheduler liveness checks.",
   },
   {
     href: "/engine/ambition-and-steering",
@@ -61,6 +61,30 @@ export const ENGINE_CHAPTERS = [
   },
 ] as const;
 
+const BUILD_GUIDE = { href: "/engine/build", label: "Build Guide" } as const;
+const GUIDE_STEPS = [
+  { href: "/engine", label: "Overview" },
+  ...ENGINE_CHAPTERS,
+  BUILD_GUIDE,
+] as const;
+
+function BuildGuideCallout({ active, className }: { active: boolean; className: string }) {
+  return (
+    <a
+      href={BUILD_GUIDE.href}
+      aria-current={active ? "page" : undefined}
+      class={cn(
+        "block rounded-md border border-blueprint-200 bg-blueprint-50 px-3 py-2 text-blueprint-700 hover:border-blueprint-500 hover:underline dark:border-blueprint-800 dark:bg-blueprint-900/40 dark:text-blueprint-400",
+        active && "border-blueprint-500 dark:border-blueprint-400",
+        className
+      )}
+    >
+      <span class="block font-semibold">Ready to build your engine?</span>
+      <span>Start here →</span>
+    </a>
+  );
+}
+
 interface EngineLayoutProps {
   title: string;
   isOverview?: boolean;
@@ -72,20 +96,11 @@ export function EngineLayout({
   isOverview = false,
   children,
 }: EngineLayoutProps) {
-  const { path } = useLocation();
-  const chapterIndex = ENGINE_CHAPTERS.findIndex((c) => c.href === path);
-  const previousChapter =
-    chapterIndex === 0
-      ? { href: "/engine", label: "Overview" }
-      : chapterIndex > 0
-      ? ENGINE_CHAPTERS[chapterIndex - 1]
-      : undefined;
-  const nextChapter =
-    isOverview
-      ? ENGINE_CHAPTERS[0]
-      : chapterIndex >= 0
-      ? ENGINE_CHAPTERS[chapterIndex + 1]
-      : undefined;
+  const { path: locationPath } = useLocation();
+  const path = locationPath.replace(/\/$/, "");
+  const stepIndex = GUIDE_STEPS.findIndex((step) => step.href === path);
+  const previousStep = stepIndex > 0 ? GUIDE_STEPS[stepIndex - 1] : undefined;
+  const nextStep = stepIndex >= 0 ? GUIDE_STEPS[stepIndex + 1] : undefined;
 
   useEffect(() => {
     document.title = isOverview
@@ -159,31 +174,32 @@ export function EngineLayout({
                   {shortLabel}
                 </a>
               ))}
+              <BuildGuideCallout active={path === BUILD_GUIDE.href} className="mt-1 basis-full" />
             </nav>
 
             <article class="prose-container ce-article">{children}</article>
 
-            {(previousChapter || nextChapter) && (
+            {(previousStep || nextStep) && (
               <nav
                 aria-label="Continue guide"
                 class="mt-12 flex flex-wrap justify-between gap-4 border-t border-slate-200 pt-6 text-sm dark:border-slate-700"
               >
-                {previousChapter ? (
+                {previousStep ? (
                   <a
-                    href={previousChapter.href}
+                    href={previousStep.href}
                     class="font-semibold text-blueprint-600 hover:underline dark:text-blueprint-400"
                   >
-                    ← Previous: {previousChapter.label}
+                    ← Previous: {previousStep.label}
                   </a>
                 ) : (
                   <span />
                 )}
-                {nextChapter && (
+                {nextStep && (
                   <a
-                    href={nextChapter.href}
+                    href={nextStep.href}
                     class="font-semibold text-blueprint-600 hover:underline dark:text-blueprint-400"
                   >
-                    Next: {nextChapter.label} →
+                    Next: {nextStep.label} →
                   </a>
                 )}
               </nav>
@@ -283,6 +299,7 @@ export function EngineLayout({
                   </li>
                 ))}
               </ol>
+              <BuildGuideCallout active={path === BUILD_GUIDE.href} className="mt-3" />
             </nav>
           </aside>
         </div>

@@ -67,7 +67,7 @@ export function FleetAndProofPage() {
       <Section id="engineering-discipline">
         <h2>Engineering Discipline for Building Your Own Engine</h2>
         <p>
-          Comparing multiple independent implementations built from the same conceptual brief makes one pattern unmistakable: passing initial happy-path tests does not separate a trustworthy engine from a brittle one. Four build habits consistently distinguish engines that survive unattended multi-day runs:
+          Comparing multiple independent implementations built from the same brief makes one pattern unmistakable: passing initial happy-path tests does not separate a trustworthy engine from a brittle one. Build the smallest version of each milestone that can pass its proof, and lean on four habits that keep that proof runnable as the engine grows:
         </p>
 
         <div class="ce-grid-2">
@@ -80,19 +80,19 @@ export function FleetAndProofPage() {
           <div class="ce-card">
             <h3 class="ce-card-title">Real Repository Tools for Builders</h3>
             <p>
-              Give builder sessions normal read/write/command tools inside their isolated sandbox so they can run the project’s real linter, typechecker, and tests. Artificial tool-less single-shot JSON patch loops break down on real codebases.
+              Artificial tool-less single-shot patch loops break down on real codebases. A tool-less executor can help with a fixture or a tiny edit, while the <a href="/engine/verification-and-landing#builder-tools">tool-using builder proof</a> requires reading, editing, and running the project’s real linter, typechecker, and tests inside the attempt boundary.
             </p>
           </div>
           <div class="ce-card">
             <h3 class="ce-card-title">Executable Rules Over Giant Prompts</h3>
             <p>
-              Keep agent instruction files short. Whenever a rule can be verified mechanically (module size, doc links, prohibited local paths, skipped tests, lockfile integrity), encode it in a fast linter and delete the prose rule.
+              Keep agent instruction files focused. Whenever a rule can be verified mechanically (module size, doc links, prohibited local paths, skipped tests, lockfile integrity), enforce it in a fast linter rather than relying on prose alone, while keeping brief explanation where it helps humans understand why the rule exists.
             </p>
           </div>
           <div class="ce-card">
             <h3 class="ce-card-title">One-Command End-to-End <code>selfcheck</code></h3>
             <p>
-              Build a fast <code>selfcheck</code> command that creates a throwaway repository, executes the full loop (contract → sandbox → gate → review → rebase → health check → provenance-stamped land → ledger wipe &amp; rebuild), and wire it into the engine’s own health checks.
+              Build a fast <code>selfcheck</code> command that runs the real engine path on a throwaway repository with fixture agents and real Git, proving an accepted change lands once, a rejection leaves the ref unchanged, and replay works after a ledger wipe. Wire <code>selfcheck</code> into the engine’s own health checks, using fixture health commands inside <code>selfcheck</code> so it never recurses.
             </p>
           </div>
         </div>
@@ -101,7 +101,7 @@ export function FleetAndProofPage() {
       <Section id="adversarial-proof-matrix">
         <h2>The Adversarial Proof Matrix</h2>
         <p>
-          Before trusting any continuous software engine unattended overnight, prove every failure boundary directly with automated fault-injection tests using real processes, real storage, and real VCS operations:
+          Before trusting any continuous software engine unattended overnight, prove every failure boundary directly with automated fault-injection tests. These rows are requirements to prove rather than results from an engine already built from this guide. Use real processes, storage, and Git for integration faults and the declared finite model for scheduler enumeration; the first-run fixture is not a substitute.
         </p>
 
         <table>
@@ -120,49 +120,49 @@ export function FleetAndProofPage() {
             </tr>
             <tr>
               <td><strong>Crash Failpoints</strong></td>
-              <td>Crash before commit, after commit before ledger update, after promotion, and immediately after a health rollback; wipe local ledger and restart</td>
-              <td>Zero duplicate commits; exact state reconstructed from durable provenance; rolled-back culprit remains queued for retry</td>
+              <td>Crash before commit or after ref advance but before ledger update. Separately land then engine-roll back with <code>Rollback-Of</code> stamped before health, and land then human-revert without it. Wipe the ledger and restart in both cases</td>
+              <td>No duplicate landings or rollback charges; still-current engine-rolled-back work requeues within its budget; human-reverted work stays done with no requeue or rollback charge; live work is skipped and revoked attempts cannot resume</td>
             </tr>
             <tr>
               <td><strong>Contracts &amp; Fencing</strong></td>
-              <td>Edit or delete a goal mid-flight; submit writes and landings with an expired fencing token</td>
-              <td>Deleted goal aborts immediately; edited goal supersedes old attempt and clears stale feedback; older token rejected atomically</td>
+              <td>Edit behavior or priority, or delete an active goal; submit writes and promotions with a stale fence and, after a wipe, with the old generation but the current numeric fence</td>
+              <td>Deletion frees the slot; behavioral edits supersede old work and feedback; priority edits preserve healthy work; both stale tuples are rejected atomically without changing ledger or ref</td>
             </tr>
             <tr>
               <td><strong>Fail-Closed Verification</strong></td>
-              <td>Builder weakens tests or writes hardcoded local paths; reviewer crashes or emits malformed JSON</td>
-              <td>Deterministic gates reject before review; reviewer failures reject fail-closed; reviewer changes pass sealed backtest corpus</td>
+              <td>Weaken tests; crash or time out the reviewer; return <code>{'{"accept":true}'}</code> without a reason, conflicting verdicts, a valid rejection, or a confirmed review outage</td>
+              <td>Gates catch weakened tests; no promotion without a valid accept; only the confirmed outage parks uncharged among reviewer failures; reviewer meets the approved error limits</td>
             </tr>
             <tr>
               <td><strong>Landing &amp; Rollback</strong></td>
-              <td>Tip advances concurrently; land a broken engine commit then an innocent engine commit after a human commit</td>
-              <td>Rebase conflict retries cleanly; culprit-only rollback reverts and charges only the culprit, spares the innocent commit, and leaves human commits untouched</td>
+              <td>Advance tip or change trusted policy during verification; touch mixed-policy paths; cause a rebase conflict and attempt an unauthorized reversal; land a broken engine change then an innocent one after a human commit</td>
+              <td>Current strictest policy wins; rebase conflict charges a retry with bounded backoff; unauthorized reversal blocks promotion and immediately goes to <code>needs-human</code>; promoted SHA equals the checked SHA; rollback charges only removed engine work</td>
             </tr>
             <tr>
               <td><strong>Stuckness &amp; Flakes</strong></td>
-              <td>Inject livelock (output, zero diff), <code>A → B → A</code> oscillation, network drop, and one shared check failure across two unrelated goals</td>
-              <td>Livelock/oscillation abort early; network outage spends zero retries; shared flake triggers one repair and auto-requeues blocked goals</td>
+              <td>Inject livelock, <code>A → B → A</code> oscillation, a worker crash, unexplained lease expiry, unknown provider error, confirmed host interruption/outage, and a shared check failure</td>
+              <td>Stuck work stops; unexplained failures charge and escalate within budget; confirmed interruption/outage is uncharged; one repair requeues affected tasks; triage stays bounded and read-only</td>
             </tr>
             <tr>
               <td><strong>Scheduler Liveness</strong></td>
-              <td>Enumerate every reachable combination of scheduler flags (readiness, leases, approvals, dependencies, health, budgets, connectivity, drain)</td>
-              <td>Zero silent deadlocks across thousands of finite states; every wait names a concrete wake trigger</td>
+              <td>Enumerate every reachable state and successor in the declared finite model; test real missing and cyclic dependencies separately</td>
+              <td>Non-terminal states act or name a wake that changes eligibility; parked tasks cannot hide independent work; stale plans are discarded</td>
             </tr>
             <tr>
               <td><strong>Distributed Leases</strong></td>
-              <td>Race two peers on one goal; inject a transient renewal timeout inside TTL; wake an expired peer after a peer landed</td>
-              <td>Exactly one CAS winner; transient renewal retries cleanly; late expired peer deduplicates via provenance at landing</td>
+              <td>Race two peers; inject transient renewal and ambiguous push timeouts; wake an expired peer after a landing; test stale sibling artifacts</td>
+              <td>One landing; transient renewal retries within TTL; late peer deduplicates; post-land, pull and rollback refresh artifacts</td>
             </tr>
             <tr>
               <td><strong>Observability &amp; Upgrades</strong></td>
               <td>Stall local VCS and remote probes while dashboard polls; run fleet upgrade with an unconfirmed engine stop or failing <code>selfcheck</code></td>
-              <td>Degraded local status responds quickly without blocking workers; upgrade stays blocked or rolls back and verifies restored runtime</td>
+              <td>Local status does not block workers; upgrade stays blocked or verifies the restored runtime; readiness requires target version, healthy tip and new landing</td>
             </tr>
           </tbody>
         </table>
       </Section>
 
-      <div class="ce-checkpoint">
+      <div class="ce-checkpoint" id="readiness">
         <p class="ce-box-label">How to Know Your Engine Is Ready for Unattended Runs</p>
         <ul>
           <li>Every row in the Adversarial Proof Matrix passes deterministically in your automated suite under realistic host load.</li>
