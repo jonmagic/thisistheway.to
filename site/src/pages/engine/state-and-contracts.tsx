@@ -25,6 +25,20 @@ export function StateAndContractsPage() {
         <StatePlanesDiagram />
       </Section>
 
+      <Section id="one-way-state-flow">
+        <h2>One-Way State Flow</h2>
+        <p>
+          State moves in one direction, as in Redux with side effects in sagas, plus a Kubernetes-style reconciliation pass because people and <code>git pull</code> change files outside the loop.
+        </p>
+        <ul>
+          <li><strong>Keep each kind of truth in one place.</strong> Durable intent and landing provenance, such as goal files and commit trailers, are authoritative. The operational ledger is a transactional record of what the engine is doing. You can delete it and rebuild it from durable state.</li>
+          <li><strong>Reconcile on every tick, before scheduling.</strong> People edit goals and pull changes outside the loop. Each tick first converges the ledger to match durable intent and history, then decides what to do. Do not limit reconciliation to restarts.</li>
+          <li><strong>Change state only through actions.</strong> Approve, reject, retry, dismiss, pause and drain each write one small atomic transition or control record that the next tick applies. Neither the CLI nor a dashboard calls into a running worker.</li>
+          <li><strong>Run effects at the edges and write results back through fences.</strong> Agent sessions, checks, review, push and pull, and post-land hooks run as isolated effects. Their results enter state only through a fenced transition, so a stale worker cannot overwrite newer state.</li>
+          <li><strong>Treat every view as a projection.</strong> Scheduling input, <code>status</code> and dashboards read state and never write it. A dashboard button posts an action and then waits for the next authoritative snapshot.</li>
+        </ul>
+      </Section>
+
       <Section id="goal-contracts">
         <h2>Zoomed-Out Ambitions vs. Content-Hashed Goal Contracts</h2>
         <p>

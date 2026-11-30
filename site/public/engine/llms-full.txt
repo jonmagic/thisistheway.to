@@ -88,6 +88,16 @@ Never hard-wire Git CLI commands, one SQLite schema, one model SDK, one ticket h
 2. **Local Operational Ledger & Evidence Interface:** Stores active leases, fences, retries, cooldowns, usage, parked approvals and evidence references. Reconcile landed outcomes from durable intent and provenance; do not infer missing operational state.
 3. **Workspace Isolation Interface (Disposable Scratchpad):** Every attempt receives a fresh isolated sandbox and a fresh agent context window; both are discarded cleanly when the attempt finishes or aborts.
 
+### One-Way State Flow
+
+State moves in one direction, as in Redux with side effects in sagas, plus a Kubernetes-style reconciliation pass because people and `git pull` change files outside the loop.
+
+- **Keep each kind of truth in one place.** Durable intent and landing provenance, such as goal files and commit trailers, are authoritative. The operational ledger is a transactional record of what the engine is doing. You can delete it and rebuild it from durable state.
+- **Reconcile on every tick, before scheduling.** People edit goals and pull changes outside the loop. Each tick first converges the ledger to match durable intent and history, then decides what to do. Do not limit reconciliation to restarts.
+- **Change state only through actions.** Approve, reject, retry, dismiss, pause and drain each write one small atomic transition or control record that the next tick applies. Neither the CLI nor a dashboard calls into a running worker.
+- **Run effects at the edges and write results back through fences.** Agent sessions, checks, review, push and pull, and post-land hooks run as isolated effects. Their results enter state only through a fenced transition, so a stale worker cannot overwrite newer state.
+- **Treat every view as a projection.** Scheduling input, `status` and dashboards read state and never write it. A dashboard button posts an action and then waits for the next authoritative snapshot.
+
 ### Ambition vs. Goal Boundary & Content-Hashed Contracts
 
 - **Ambition (zoomed out):** Describes the business or user problem, beneficiaries, end-state success criteria, constraints, and explicit stop rules. Routine goal authoring and automated planning read ambition and never modify it.
