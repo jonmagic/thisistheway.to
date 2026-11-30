@@ -57,7 +57,7 @@ export function Home() {
           ThisIsTheWay<span class="text-slate-400 dark:text-slate-500">.to</span>
         </h1>
         <p class="mt-4 max-w-prose text-slate-700 dark:text-slate-300">
-          This site has practical guides for building software with AI agents, written by Jonathan Hoyt from his own engineering work.
+          Practical guides for building software with AI agents, written from my own engineering work.
         </p>
 
         <nav
