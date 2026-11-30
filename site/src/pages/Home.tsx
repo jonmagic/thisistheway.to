@@ -44,8 +44,10 @@ const linkBaseClass =
 const linkClass = `${linkBaseClass} underline`;
 const cardTitleLinkClass = `${linkBaseClass} hover:underline focus:underline`;
 const cardClass =
-  "rounded-lg border border-slate-200 bg-slate-50 p-6 text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300";
+  "flex flex-col rounded-lg border border-slate-200 bg-slate-50 p-6 text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300";
 const cardTitleClass = "text-xl font-semibold";
+const cardActionClass =
+  `inline-block rounded-lg bg-blueprint-500 px-5 py-3 text-lg font-semibold text-white hover:bg-slate-900 dark:bg-blueprint-400 dark:text-slate-900 dark:hover:bg-white ${focusClass}`;
 
 export function Home() {
   return (
@@ -60,7 +62,7 @@ export function Home() {
 
         <nav
           aria-label="Guides"
-          class="mt-8 grid grid-cols-1 items-start gap-6 md:grid-cols-2"
+          class="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2"
         >
           <div class={cardClass}>
             <h2 class={cardTitleClass}>
@@ -70,34 +72,31 @@ export function Home() {
             <p class="mt-3">
               Diagnose agent failures and turn recurring fixes into instructions, tools, or verification gates.
             </p>
-            <ul class="mt-3 list-disc space-y-1 pl-5">
+            <ol class="mt-3 list-decimal space-y-1 pl-5">
               {aiTopics.map(({ title, href }) => (
                 <li key={href}><a href={href} class={linkClass}>{title}</a></li>
               ))}
-            </ul>
+            </ol>
+            <p class="mt-auto pt-4">
+              <a href="/ai" class={cardActionClass}>Start reading</a>
+            </p>
           </div>
 
-          <div>
-            <div class={cardClass}>
-              <h2 class={cardTitleClass}>
-                <a href="/engine" class={cardTitleLinkClass}>Build a Continuous Software Engine</a>
-              </h2>
-              <p class="mt-3">
-                Build a deterministic engine that helps coding agents make continuous, verified progress in your repositories.
-              </p>
-              <ul class="mt-3 list-disc space-y-1 pl-5">
-                {engineTopics.map(({ title, href }) => (
-                  <li key={href}><a href={href} class={linkClass}>{title}</a></li>
-                ))}
-              </ul>
-            </div>
-            <p class="mt-4">
-              <a
-                href="/engine/build"
-                class={`inline-block rounded-lg bg-blueprint-500 px-5 py-3 text-lg font-semibold text-white hover:bg-slate-900 dark:bg-blueprint-400 dark:text-slate-900 dark:hover:bg-white ${focusClass}`}
-              >
-                Ready to build your engine? Start here.
-              </a>
+          <div class={cardClass}>
+            <h2 class={cardTitleClass}>
+              <a href="/engine" class={cardTitleLinkClass}>Build a Continuous Software Engine</a>
+            </h2>
+            <p class="mt-1 font-medium">A conceptual architecture guide</p>
+            <p class="mt-3">
+              Build a deterministic engine that helps coding agents make continuous, verified progress in your repositories.
+            </p>
+            <ol class="mt-3 list-decimal space-y-1 pl-5">
+              {engineTopics.map(({ title, href }) => (
+                <li key={href}><a href={href} class={linkClass}>{title}</a></li>
+              ))}
+            </ol>
+            <p class="mt-auto pt-4">
+              <a href="/engine/build" class={cardActionClass}>Ready to build your engine? Start here.</a>
             </p>
           </div>
         </nav>
