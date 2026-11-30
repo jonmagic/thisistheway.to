@@ -70,6 +70,9 @@ export function StateAndContractsPage() {
               Include what must be true when the goal finishes: the observable behavior, scope boundaries, explicit non-goals, prerequisites, and the verification check or target metric.
             </p>
             <p>
+              Every sentence in a contract is a requirement the builder and reviewer will enforce. Keep operating hints such as size targets or provider workarounds out of the body unless they are acceptance criteria, and scope each rule to the case it covers. In one engine a byte-size hint written into a goal body kept a correct candidate from landing for eight rounds, and a rule meant for one provider was applied to the other.
+            </p>
+            <p>
               Keep transient runtime noise (retry counts, worker PIDs, timestamps, and active lease holders) out of the contract store. Storing mutable runtime churn inside shared intent files creates merge conflicts and hides real requirement changes.
             </p>
           </div>
