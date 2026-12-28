@@ -8,6 +8,24 @@ Agents don't fail because they're lazy. They fail because they can't see: missin
 
 **The Loop:** When an agent misses, follow this pattern: (1) Capture the miss—what did the agent do? What did reality say? Be specific. (2) Diagnose—ask "what didn't it see?" Missing data, constraint, feedback, or boundaries? (3) Choose a lever—map the diagnosis to observability, instructions, tools, guardrails, or verification. Pick the smallest fix that closes the gap. (4) Encode as artifact—turn the fix into something version-controlled and repeatable, not a memory. (5) Tighten to gate—when a fix is high-value and automatable, promote it from guidance to enforcement.
 
+**Worked example: Catch a false success.** An agent treats exit 0 from `grep -q ready` as proof of readiness, but the substring also matches `not-ready`. Use `grep -Fxq ready` to match the whole line literally.
+
+```sh
+rc=0
+printf '%s\n' not-ready | grep -q ready || rc=$?
+printf '%s\n' "$rc"
+
+rc=0
+printf '%s\n' not-ready | grep -Fxq ready || rc=$?
+printf '%s\n' "$rc"
+
+rc=0
+printf '%s\n' ready | grep -Fxq ready || rc=$?
+printf '%s\n' "$rc"
+```
+
+After each pipeline, the next line prints the saved grep exit status. Expect 0, 1, and 0 on separate lines. Add one regression test for this check that expects exit 1 for `not-ready` and exit 0 for `ready`.
+
 **The Five Levers:** (1) Observability—can the agent see what it needs? Most hallucinations trace back here. The agent invents an API field because the schema wasn't in scope. The fix is making the source of truth discoverable. Reach for this when the agent confidently invents things that don't exist. (2) Instructions—does the agent know what "good" looks like? This is where you capture implicit rules. "We always use named exports." Reach for this when the agent violates a norm you haven't articulated. (3) Tools—can the agent take the right actions? Sometimes it knows what it needs but can't get there. Good tools are focused and composable. Reach for this when the agent needs runtime information it can't get from static files. (4) Guardrails—what should the agent NOT do? Freedom is expensive. Guardrails shrink the action space. Allowlists beat blocklists. Reach for this when the cost of a wrong action is high. (5) Verification—how does the agent know it succeeded? Without verification, the agent is flying blind. Reach for this when the agent claims "done" but the result doesn't match expectations.
 
 **How Agents Fail:** Truth-misses (hallucinations)—the agent invents things that don't exist; fix by making source-of-truth discoverable. Reactivity-misses—code compiles but doesn't work due to implicit runtime rules; fix by encoding rules in instructions and adding tests. Integration-misses—agent confuses boundaries (server/client, CI/local); fix with explicit boundary docs. Taste-misses—technically correct but aesthetically wrong; fix with visual evals. Process-misses—claims done without finishing; fix with checklists and automated gates.
