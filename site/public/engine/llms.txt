@@ -20,6 +20,8 @@ Stop trying to make an AI finish a giant task in one great prompt. Wrap fresh co
 - Durable external state behind explicit interfaces: treat context windows as disposable RAM and put intent, provenance, ledgers, workspaces, leases, evidence, event streams, and supervision behind narrow interfaces (Git, SQLite, local files, POSIX process groups, PRs, and SSE are suggested zero-infrastructure default adapters, not hard requirements).
 - Approachable evidence and bounded human attention: store raw logs, diffs, and verdicts as inspectable artifacts and deterministically cap human triage queues.
 
+The [interface map](https://thisistheway.to/engine#interfaces-map) separates **Required behavior** from the **Suggested default** for each of the 11 interfaces. A conforming adapter may differ from the suggested default if it preserves all of the interface’s invariants. Continuous Ambition Discovery requires a blind, tool-less `judge` from a different provider to score anonymized spike evidence. An inconclusive verdict never supports promotion.
+
 ## Chapters
 
 - [Overview, Ethos & Interfaces Map](https://thisistheway.to/engine): From prompting to engine architecture, the six ethos rules, the 11 explicit interfaces (with suggested default adapters and interchangeable alternatives), and the six core primitives
