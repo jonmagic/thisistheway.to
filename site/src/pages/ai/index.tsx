@@ -67,6 +67,32 @@ export function AIIndex() {
           </li>
         </ol>
 
+        <h3>Worked example: Catch a false success</h3>
+        <p>
+          An agent reports that a service is ready because <code>grep -q ready</code>{" "}
+          returned 0. The check also finds <code>ready</code> inside{" "}
+          <code>not-ready</code>. Use <code>grep -Fxq ready</code> to match the
+          whole line literally.
+        </p>
+        <pre><code>{`rc=0
+printf '%s\\n' not-ready | grep -q ready || rc=$?
+printf '%s\\n' "$rc"
+
+rc=0
+printf '%s\\n' not-ready | grep -Fxq ready || rc=$?
+printf '%s\\n' "$rc"
+
+rc=0
+printf '%s\\n' ready | grep -Fxq ready || rc=$?
+printf '%s\\n' "$rc"`}</code></pre>
+        <p>
+          After each pipeline, the next line prints the saved grep exit status.
+          Expect 0, 1, and 0 on separate lines: the false success, the corrected
+          rejection, and the valid match. Add one regression test for this check
+          that expects exit 1 for <code>not-ready</code> and exit 0 for{" "}
+          <code>ready</code>.
+        </p>
+
         <Callout variant="gate-candidate">
           <p>
             If you've fixed the same class of miss twice this week, it's time to
