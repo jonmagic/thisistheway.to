@@ -132,80 +132,69 @@ export function EngineIndex() {
           <thead>
             <tr>
               <th>Interface</th>
-              <th>Required Invariant</th>
-              <th>Suggested Default Adapter</th>
-              <th>Valid Alternatives</th>
+              <th>Required behavior</th>
+              <th>Suggested default</th>
             </tr>
           </thead>
           <tbody>
             <tr>
               <td><strong>Goal &amp; Ambition Store</strong></td>
-              <td>Immutable content-hashed goal contracts; zoomed-out ambition; isolated discovery candidates</td>
-              <td>Markdown files in Git + non-branch Git ref for candidates</td>
-              <td>Postgres, document store, or issue tracker with content hashing</td>
+              <td>Keep the broad ambition separate from routine goal edits. Bind behavior and landing authority to immutable, content-hashed goal contracts. Isolate discovery candidates from active intent.</td>
+              <td>Markdown files in Git and a non-branch Git ref for discovery candidates. Alternatives include Postgres, a document store or an issue tracker with immutable content hashing.</td>
             </tr>
             <tr>
               <td><strong>Landing Provenance</strong></td>
-              <td>Durable mapping of landed goal, contract hash, attempt, and ambition ID to commit</td>
-              <td>Structured Git commit trailers on target branch</td>
-              <td>External release ledger keyed to commit SHAs</td>
+              <td>Atomically bind each landed commit to its goal ID, contract hash, attempt ID and ambition ID. Preserve that mapping through a complete local ledger wipe.</td>
+              <td>Structured <code>Key: value</code> Git commit trailers on the target branch. Another option is an external release or deployment ledger keyed to commit SHAs.</td>
             </tr>
             <tr>
               <td><strong>Local Ledger &amp; Fencing</strong></td>
-              <td>Atomic leases with monotonic fences, retry history, and rolling budgets; completed landings recover from provenance</td>
-              <td>Embedded SQLite in WAL mode</td>
-              <td>Postgres or any transactional store with CAS updates</td>
+              <td>Provide transactional leases with atomic acquisition and strictly increasing per-goal fences scoped to a ledger generation. Track retry history, rolling budgets and parked approvals. Recover completed landings from provenance.</td>
+              <td>Embedded SQLite in WAL mode. Alternatives include Postgres or another transactional store with compare-and-swap updates.</td>
             </tr>
             <tr>
               <td><strong>Workspace Isolation</strong></td>
-              <td>Clean per-attempt sandbox that never mutates a human checkout or another worker</td>
-              <td>Disposable Git worktree inside an OS sandbox</td>
-              <td>Ephemeral containers, microVMs, cloud sandboxes, or CoW clones</td>
+              <td>Give each attempt a clean sandbox at the target commit. Workers can write only inside their own workspace and never modify a human checkout or another worker’s files.</td>
+              <td>A disposable Git worktree inside an OS sandbox. Alternatives include ephemeral containers, microVMs, cloud sandboxes or copy-on-write clones on isolated workers.</td>
             </tr>
             <tr>
               <td><strong>Evidence &amp; Telemetry</strong></td>
-              <td>Append-only raw run artifacts (logs, diffs, verdicts, model metadata) with read-only query tools</td>
-              <td>Plain run directories + JSONL + read-only CLI/MCP</td>
-              <td>Object storage (S3/GCS), log pipelines, or analytics warehouse</td>
+              <td>Keep raw run artifacts private and append-only. Record the contract snapshot, prompt, tool and event logs, diff, verbatim gate stdout and stderr, review verdict, model and effort. Provide bounded, read-only queries.</td>
+              <td>Run directories with JSONL logs and read-only CLI or stdio MCP tools. Alternatives include object storage (S3 or GCS), log pipelines or an analytics warehouse.</td>
             </tr>
             <tr>
               <td><strong>Execution &amp; Model Routing</strong></td>
-              <td>Role and content-kind profiles (<code>code</code>, <code>prose</code>, <code>review</code>, <code>planner</code>, <code>judge</code>) with fallbacks; read-only roles refuse writes</td>
-              <td>Coding-agent SDK sessions + deterministic shell commands</td>
-              <td>Direct model API adapters, alternate harnesses, or remote runners</td>
+              <td>Configure independent model profiles by role and content kind (for example, <code>code</code>, <code>prose</code>, <code>review</code> and <code>planner</code>) with optional reasoning effort and ordered cross-provider fallbacks. Read-only roles refuse writes. Continuous Ambition Discovery requires a blind, tool-less <code>judge</code> from a different provider to score anonymized spike evidence. An inconclusive verdict never supports promotion.</td>
+              <td>Coding-agent SDK sessions and deterministic shell commands. Alternatives include direct model APIs, other agent harnesses or remote runners.</td>
             </tr>
             <tr>
               <td><strong>Process Watchdog</strong></td>
-              <td>Isolated process tree terminated cleanly on timeout, livelock, or abrupt orchestrator exit</td>
-              <td>Detached POSIX process group (<code>setsid</code> + parent-exit pipe)</td>
-              <td>OS cgroups, job objects, or container lifecycle termination</td>
+              <td>Cleanly terminate the entire isolated process tree on completion, timeout, livelock or abrupt orchestrator exit, including <code>SIGKILL</code>. Enforce a bounded clean-exit deadline.</td>
+              <td>A detached POSIX process group (<code>setsid</code>) with a parent-exit pipe. Alternatives include OS cgroups, Windows job objects or container lifecycle termination.</td>
             </tr>
             <tr>
               <td><strong>Intake &amp; Approval Transport</strong></td>
-              <td>Thin adapters that create contracts, surface capped decisions, and deduplicate callbacks</td>
-              <td>CLI + proposal/promotion PRs + local dashboard actions</td>
-              <td>Issue trackers, chat ops, RFC folders, or custom web apps</td>
+              <td>Use thin adapters to create standard contracts, cap the decisions shown to humans, revalidate actions against authoritative state and deduplicate outbound callbacks.</td>
+              <td>A CLI, researched proposal and promotion PRs, and authenticated, opt-in local dashboard actions. Alternatives include issue trackers (Jira, Linear or GitHub Issues), Slack commands, RFC folders or custom web apps.</td>
             </tr>
             <tr>
               <td><strong>Distributed Lease &amp; Sync</strong></td>
-              <td>Atomic CAS claim leases with TTL, clock-skew margin, and transient retry; non-destructive sync</td>
-              <td>Atomic CAS Git refs + in-memory 3-way pull + FF push</td>
-              <td>Redis, etcd, DynamoDB, or Postgres locks + merge queues</td>
+              <td>Claim leases by atomic compare-and-swap (CAS) with a TTL, periodic heartbeat and clock-skew margin. Retry transient renewals within the TTL. Sync non-destructively and publish only verified fast-forwards.</td>
+              <td>Atomic compare-and-swap on non-branch Git refs, in-memory three-way merge pulls and verified fast-forward pushes. Alternatives include conditional locks in Redis, etcd, DynamoDB, Consul or Postgres with hosted merge queues.</td>
             </tr>
             <tr>
               <td><strong>Event Stream &amp; Observability</strong></td>
-              <td>Cursor-resumable domain event stream and bounded local status that never block workers</td>
-              <td>Local HTTP dashboard over SSE + JSONL event log</td>
-              <td>WebSockets, Kafka/NATS, OpenTelemetry, webhooks, or TUI</td>
+              <td>Stream domain events with strictly increasing cursors and resume without gaps or reordering. Keep fast, bounded local status independent of remote probes even during outages. Status queries and the stream must never block workers.</td>
+              <td>A local HTTP dashboard streaming Server-Sent Events (SSE) and a JSONL event log. Alternatives include WebSockets, Kafka, NATS, OpenTelemetry exporters, webhooks or a terminal UI.</td>
             </tr>
             <tr>
               <td><strong>Fleet Supervision &amp; Upgrade</strong></td>
-              <td>External supervisor owns restarts; engine exposes drain, <code>selfcheck</code>, version, and landing readiness</td>
-              <td>OS service manager (<code>launchd</code> / <code>systemd</code>) + upgrade CLI</td>
-              <td>Kubernetes, Nomad, or container fleet orchestrator</td>
+              <td>An external supervisor owns process lifecycle and restarts. The engine never restarts itself. It exposes <code>drain</code>, <code>selfcheck</code>, the live version, verified tip and post-restart landing progress.</td>
+              <td>An OS service manager (<code>launchd</code> or <code>systemd</code>) and an upgrade CLI with interlocks. Alternatives include Kubernetes, Nomad or other container fleet orchestrators.</td>
             </tr>
           </tbody>
         </table>
+        <p>A conforming adapter may differ from the suggested default if it preserves all of the interface’s invariants.</p>
       </Section>
 
       <Section id="primitives">
